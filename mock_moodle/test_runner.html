@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Moodle Code Extractor - Test Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 30px;
+      background: #05060b;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      box-sizing: border-box;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0;
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+    
+    p.subtitle {
+      color: #94a3b8;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    
+    .container {
+      display: flex;
+      gap: 30px;
+      flex: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      height: 600px;
+      min-height: 0;
+    }
+    
+    .panel {
+      flex: 1;
+      background: rgba(20, 22, 35, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    .panel-header {
+      background: rgba(255, 255, 255, 0.02);
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 600;
+      font-size: 14px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .panel-header span.badge {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    
+    iframe {
+      border: none;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+    
+    #moodle-frame {
+      background: white;
+    }
+    
+    .popup-panel {
+      width: 602px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    
+    .popup-wrapper {
+      width: 600px;
+      height: 550px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      background: #0a0b10;
+    }
+    
+    #popup-frame {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚡ Moodle Code Extractor Integration Dashboard</h1>
+    <p class="subtitle">Mock environment validating extension popup DOM mapping, queue states, and scraper logic.</p>
+  </header>
+  
+  <div class="container">
+    <div class="panel">
+      <div class="panel-header">
+        <span>Mock Moodle Target Site</span>
+        <span class="badge" id="lbl-moodle-url">URL: /course/view.php</span>
+      </div>
+      <iframe id="moodle-frame" src="/course/view.php"></iframe>
+    </div>
+    
+    <div class="popup-panel">
+      <div class="panel-header" style="width: 100%; box-sizing: border-box; margin-bottom: 10px; border: none; padding: 0 10px;">
+        <span>Mock Extension Popup Dropdown</span>
+      </div>
+      <div class="popup-wrapper">
+        <iframe id="popup-frame" src="/popup.html"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Message registration lists
+    const contentListeners = [];
+    const popupListeners = [];
+    let stateStore = {};
+
+    // Common mock storage representation
+    const mockStorage = {
+      local: {
+        get: (keys, callback) => {
+          console.log('[Mock Storage] get:', keys);
+          const result = {};
+          if (typeof keys === 'string') {
+            result[keys] = stateStore[keys];
+          } else if (Array.isArray(keys)) {
+            keys.forEach(k => { result[k] = stateStore[k]; });
+          }
+          setTimeout(() => callback(result), 10);
+        },
+        set: (items, callback) => {
+          console.log('[Mock Storage] set:', items);
+          Object.assign(stateStore, items);
+          if (callback) setTimeout(callback, 10);
+        },
+        remove: (keys, callback) => {
+          console.log('[Mock Storage] remove:', keys);
+          if (typeof keys === 'string') {
+            delete stateStore[keys];
+          } else if (Array.isArray(keys)) {
+            keys.forEach(k => { delete stateStore[k]; });
+          }
+          if (callback) setTimeout(callback, 10);
+        }
+      }
+    };
+
+    // Popup window specific Chrome mock
+    const popupChrome = {
+      tabs: {
+        query: (queryInfo, callback) => {
+          const moodleFrame = document.getElementById('moodle-frame');
+          let url = '/course/view.php';
+          try {
+            url = moodleFrame.contentWindow.location.href;
+          } catch(e) {}
+          const tabs = [{
+            id: 1,
+            url: url
+          }];
+          if (callback) {
+            callback(tabs);
+          }
+          return Promise.resolve(tabs);
+        },
+        sendMessage: (tabId, message, callback) => {
+          console.log('[Mock Chrome API] Popup -> Content message:', message);
+          
+          if (contentListeners.length === 0) {
+            console.warn('[Mock Chrome API] No content script listeners registered yet!');
+            if (callback) {
+              setTimeout(() => callback(null), 50);
+            }
+            return;
+          }
+          
+          let asyncCalled = false;
+          contentListeners.forEach(listener => {
+            try {
+              const result = listener(message, {}, (response) => {
+                if (callback && !asyncCalled) {
+                  asyncCalled = true;
+                  callback(response);
+                }
+              });
+              if (result === true) {
+                // Content script intends to respond asynchronously
+              } else if (result && callback && !asyncCalled) {
+                asyncCalled = true;
+                callback(result);
+              }
+            } catch(e) {
+              console.error('[Mock Chrome API] Error in content script listener:', e);
+            }
+          });
+        },
+        create: (createProperties, callback) => {
+          console.log('[Mock Chrome API] tabs.create called:', createProperties);
+          if (callback) callback();
+          return Promise.resolve({});
+        }
+      },
+      runtime: {
+        onMessage: {
+          addListener: (listener) => {
+            popupListeners.push(listener);
+          }
+        }
+      },
+      storage: mockStorage
+    };
+
+    // Content script window specific Chrome mock
+    const contentChrome = {
+      runtime: {
+        onMessage: {
+          addListener: (listener) => {
+            contentListeners.push(listener);
+          }
+        },
+        sendMessage: (message) => {
+          console.log('[Mock Chrome API] Content -> Popup message:', message);
+          popupListeners.forEach(listener => {
+            try {
+              listener(message);
+            } catch(e) {
+              console.error('[Mock Chrome API] Error in popup listener:', e);
+            }
+          });
+        }
+      },
+      storage: mockStorage
+    };
+
+    // Global mock registry accessible by child frames immediately
+    window.mockChrome = {
+      popup: popupChrome,
+      content: contentChrome
+    };
+
+    // Backward compatibility default
+    window.chrome = popupChrome;
+
+    const moodleFrame = document.getElementById('moodle-frame');
+    const popupFrame = document.getElementById('popup-frame');
+    const lblUrl = document.getElementById('lbl-moodle-url');
+
+    // Moodle frame setup
+    moodleFrame.addEventListener('load', () => {
+      console.log('[Test Runner] Moodle frame loaded.');
+      const win = moodleFrame.contentWindow;
+      
+      // Clear content script listeners since the page navigated/reloaded
+      contentListeners.length = 0;
+      
+      // Inject correct chrome API context for content script
+      win.chrome = contentChrome;
+      
+      try {
+        const relativePath = win.location.pathname + win.location.search;
+        lblUrl.textContent = `URL: ${relativePath}`;
+      } catch(e) {}
+
+      // Inject content script if not already there
+      const doc = win.document;
+      if (!doc.getElementById('mock-content-script')) {
+        console.log('[Test Runner] Injecting content.js into moodle frame...');
+        const script = doc.createElement('script');
+        script.id = 'mock-content-script';
+        script.src = '/content.js';
+        
+        script.onload = () => {
+          console.log('[Test Runner] content.js loaded in moodle frame.');
+          // Reload popup frame only AFTER content script is ready
+          console.log('[Test Runner] Reloading popup frame...');
+          popupFrame.contentWindow.location.reload();
+        };
+        
+        doc.body.appendChild(script);
+        
+        win.handleMessageFromMock = (message, callback) => {
+          if (contentListeners.length === 0) {
+            if (callback) callback(null);
+            return;
+          }
+          let asyncCalled = false;
+          contentListeners.forEach(l => {
+            try {
+              const res = l(message, {}, (response) => {
+                if (callback && !asyncCalled) {
+                  asyncCalled = true;
+                  callback(response);
+                }
+              });
+              if (res === true) {
+                // Async
+              } else if (res && callback && !asyncCalled) {
+                asyncCalled = true;
+                callback(res);
+              }
+            } catch(err) {
+              console.error(err);
+            }
+          });
+        };
+      } else {
+        // If it was already there (e.g. from static load), reload popup immediately
+        console.log('[Test Runner] content.js was already present, reloading popup...');
+        popupFrame.contentWindow.location.reload();
+      }
+    });
+
+    // Popup frame setup
+    popupFrame.addEventListener('load', () => {
+      console.log('[Test Runner] Popup frame loaded.');
+      const win = popupFrame.contentWindow;
+      
+      // Inject correct chrome API context for popup
+      win.chrome = popupChrome;
+      
+      // Keep popup listeners synced when the frame reloads
+      popupListeners.length = 0;
+    });
+  </script>
+</body>
+</html>

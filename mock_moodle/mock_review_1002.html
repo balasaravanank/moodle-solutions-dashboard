@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Moodle Quiz Review - Attempt 1002</title>
+</head>
+<body>
+  <div class="page-header-headings">
+    <h1>M08T01 - Class Coding</h1>
+  </div>
+  
+  <div id="region-main">
+    <!-- Question 1 -->
+    <div id="q1" class="que coderunner correct">
+      <div class="info">
+        <h3 class="no">Question <span class="qno">1</span></h3>
+        <div class="grade">Mark 5.00 out of 5.00</div>
+      </div>
+      <div class="content">
+        <div class="formulation">
+          <div class="qtext">
+            HashSet implementation and duplicate removal
+          </div>
+          <div class="ablock">
+            <textarea name="q102:1_answer" class="cr-coderunner-textarea" readonly="readonly" rows="10" cols="80">
+import java.util.HashSet;
+import java.util.ArrayList;
+
+public class UniqueExtractor {
+    public static ArrayList<String> removeDuplicates(ArrayList<String> inputList) {
+        HashSet<String> set = new HashSet<>(inputList);
+        return new ArrayList<>(set);
+    }
+}
+            </textarea>
+          </div>
+        </div>
+        <div class="outcome">
+          <div class="feedback">
+            <div class="accesshide">Feedback</div>
+            <table class="generaltable coderunner-testresults">
+              <thead>
+                <tr>
+                  <th>Input</th>
+                  <th>Expected</th>
+                  <th>Got</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="r0">
+                  <td>[apple, banana, apple, cherry]</td>
+                  <td>[apple, banana, cherry]</td>
+                  <td>[apple, banana, cherry]</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="coderunner-overall-feedback">Passed all tests!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

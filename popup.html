@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moodle Code Extractor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">⚡</div>
+        <div class="logo-text">
+          <h1>Moodle Code</h1>
+          <span>Attempt Extractor</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-theme-toggle" class="icon-button" title="Toggle theme" style="display:none;">🌓</button>
+        <span class="badge version">v1.0</span>
+      </div>
+    </header>
+
+    <main class="app-body">
+      <!-- PANEL 0: NOT ON MOODLE -->
+      <section id="panel-not-moodle" class="panel hidden">
+        <div class="error-container">
+          <div class="error-icon">🧭</div>
+          <h2>Wrong Page</h2>
+          <p>Please open a Moodle course page (e.g. outline, quiz, or review page) to use this extension.</p>
+          <a href="#" id="btn-open-moodle" class="btn btn-secondary">Go to Moodle</a>
+        </div>
+      </section>
+
+      <!-- PANEL 1: SETUP (SELECT QUIZZES) -->
+      <section id="panel-setup" class="panel hidden">
+        <div class="course-info-card">
+          <span class="info-label">Active Course</span>
+          <h2 id="lbl-course-title" class="course-title">Loading Course Title...</h2>
+        </div>
+
+        <div class="controls-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="txt-quiz-search" placeholder="Search quizzes or modules...">
+          </div>
+          <div class="filter-actions">
+            <button id="btn-select-coding" class="btn btn-sm btn-outline active" title="Select Live/Class coding quizzes">Coding Only</button>
+            <button id="btn-select-all" class="btn btn-sm btn-outline">All</button>
+            <button id="btn-select-none" class="btn btn-sm btn-outline">Clear</button>
+          </div>
+        </div>
+
+        <div class="quiz-scroll-container">
+          <div id="quiz-list-container" class="quiz-list">
+            <!-- Quizzes grouped by section will be injected here -->
+          </div>
+        </div>
+
+        <div class="actions-footer">
+          <div id="lbl-selected-count" class="selected-count">0 quizzes selected</div>
+          <button id="btn-start-extract" class="btn btn-primary">
+            <span>Extract Solutions</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANEL 2: PROGRESS -->
+      <section id="panel-progress" class="panel hidden">
+        <div class="progress-container">
+          <div class="loader-ring">
+            <div class="loader-circle"></div>
+            <div class="loader-percentage" id="lbl-progress-percent">0%</div>
+          </div>
+          <h2 class="progress-title">Scraping Attempt Data...</h2>
+          <div class="progress-bar-wrapper">
+            <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <p class="current-task-text" id="lbl-current-quiz">Initializing connection...</p>
+          <p class="progress-hint">Please keep this popup open or keep the active Moodle tab loaded. It only takes a moment.</p>
+        </div>
+      </section>
+
+      <!-- PANEL 3: RESULTS -->
+      <section id="panel-results" class="panel hidden">
+        <div class="results-header">
+          <div class="results-meta">
+            <h2>Extraction Complete</h2>
+            <p id="lbl-results-summary">Extracted 0 solutions from 0 quizzes.</p>
+          </div>
+          <div class="results-actions">
+            <button id="btn-copy-markdown" class="btn btn-sm btn-secondary">
+              <span class="icon">📋</span> Copy Markdown
+            </button>
+            <button id="btn-download-markdown" class="btn btn-sm btn-primary">
+              <span class="icon">💾</span> Download File
+            </button>
+          </div>
+        </div>
+
+        <div class="results-tabs">
+          <button id="tab-btn-preview" class="tab-btn active">Visual Preview</button>
+          <button id="tab-btn-raw" class="tab-btn">Raw Markdown</button>
+        </div>
+
+        <div class="results-content-area">
+          <!-- Visual Preview Tab -->
+          <div id="tab-content-preview" class="tab-pane active">
+            <div class="results-search">
+              <input type="text" id="txt-results-search" placeholder="Filter questions by name or code content...">
+            </div>
+            <div id="preview-container" class="preview-scroll">
+              <!-- Rendered items go here -->
+            </div>
+          </div>
+
+          <!-- Raw Markdown Tab -->
+          <div id="tab-content-raw" class="tab-pane">
+            <textarea id="txt-raw-markdown" readonly placeholder="Markdown code will display here..."></textarea>
+          </div>
+        </div>
+
+        <div class="results-footer">
+          <button id="btn-reset" class="btn btn-outline btn-full">Extract Another Course / Reset</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
