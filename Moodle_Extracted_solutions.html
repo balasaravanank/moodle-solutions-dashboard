@@ -2516,7 +2516,7 @@
         group.appendChild(title);
 
         sections[sectionName].forEach(entry => {
-          const quizKey = entry.quiz.section + '||' + entry.quiz.title;
+          const quizKey = entry.quiz.reviewUrl || entry.quiz.url || (entry.quiz.section + '||' + entry.quiz.title + '||' + entry.originalIndex);
           const isCompleted = completedQuizzes.includes(quizKey);
 
           const wrapper = document.createElement('div');
@@ -2668,9 +2668,17 @@
       });
 
       txtSidebarSearch.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase();
+        const query = e.target.value.toLowerCase().trim();
+        if (!query) { renderSidebarMenu(DATA); return; }
         const filtered = DATA.map((item, index) => ({ item, index }))
-          .filter(entry => entry.item.title.toLowerCase().includes(query) || entry.item.section.toLowerCase().includes(query));
+          .filter(entry => {
+            if (entry.item.title.toLowerCase().includes(query)) return true;
+            if (entry.item.section.toLowerCase().includes(query)) return true;
+            // Also search inside every question's text and code
+            return entry.item.questions.some(q =>
+              q.text.toLowerCase().includes(query) || q.code.toLowerCase().includes(query)
+            );
+          });
         
         sidebarMenuList.innerHTML = '';
         const sections = {};
@@ -2691,7 +2699,7 @@
           group.appendChild(title);
 
           sections[sectionName].forEach(entry => {
-            const quizKey = entry.quiz.section + '||' + entry.quiz.title;
+            const quizKey = entry.quiz.reviewUrl || entry.quiz.url || (entry.quiz.section + '||' + entry.quiz.title + '||' + entry.originalIndex);
             const isCompleted = completedQuizzes.includes(quizKey);
 
             const wrapper = document.createElement('div');
