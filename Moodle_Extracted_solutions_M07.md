@@ -13,7 +13,7 @@ Total Quizzes Scraped: 5
 ---
 
 ## 
-- **Section**: M07T01
+- **Section**: M07T01 - Home Work Coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22200)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=266718&cmid=22200&showall=1)
 
@@ -597,7 +597,7 @@ public class MoveZeroesToEnd {
 ---
 
 ## 
-- **Section**: M07T02
+- **Section**: M07T02 - Home Work Coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22184)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=269854&cmid=22184&showall=1)
 
@@ -1252,7 +1252,7 @@ class ListNode {
 ---
 
 ## 
-- **Section**: M07T03
+- **Section**: M07T03 - Home Work Coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22203)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=269863&cmid=22203&showall=1)
 
@@ -1929,7 +1929,7 @@ class Node {
 ---
 
 ## 
-- **Section**: M07T04
+- **Section**: M07T04 - Home Work Coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22206)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=269919&cmid=22206&showall=1)
 
@@ -2477,3 +2477,418 @@ public class SynchronizedCollectionsExample {
     }
 }
 ```
+---
+## 
+- **Section**: M07T05 - Home Work Coding SEB
+- **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22209)
+- **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=269930&cmid=22209&showall=1)
+
+### Question 1
+
+**Question Text:**
+> Write a Java program that:
+> 
+> 
+> Reads n integers from the user into a List<Integer>.
+> 
+> 
+> Uses a ListIterator to move all 0 elements to the end of the list in place, while maintaining the order of non-zero elements.
+> 
+> 
+> Prints the updated list.
+> 
+> For example:
+> 
+> 
+> Test
+> Input
+> Result
+> 
+> 
+> 
+> 1
+> 7
+> 0 1 0 3 12 0 5
+> [1, 3, 12, 5, 0, 0, 0]
+> 
+> 
+> 
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Test | Input | Result |
+| --- | --- | --- |
+| 1 | 7<br>0 1 0 3 12 0 5 | [1, 3, 12, 5, 0, 0, 0] |
+
+**Status**: Passed all tests! ✅
+
+
+**Solution Code (java):**
+```java
+import java.util.*;
+
+public class MoveZerosToEnd {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        List<Integer> list = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            list.add(sc.nextInt());
+        }
+
+        ListIterator<Integer> iterator = list.listIterator();
+        int zeroCount = 0;
+
+        while (iterator.hasNext()) {
+            if (iterator.next() == 0) {
+                iterator.remove();
+                zeroCount++;
+            }
+        }
+        for (int i = 0; i < zeroCount; i++) {
+            list.add(0);
+        }
+
+        System.out.println(list);
+        sc.close();
+    }
+}
+```
+
+### Question 2
+
+**Question Text:**
+> Write a Java program that:
+> 
+> 
+> Reads n integers from the user into a List<Integer> in sorted order (assume user inputs the list sorted).
+> 
+> 
+> Reads m additional integers to insert into the list.
+> 
+> 
+> Uses a ListIterator to insert each new element into its correct sorted position as you iterate.
+> 
+> 
+> Prints the updated sorted list.
+> 
+> For example:
+> 
+> 
+> Test
+> Input
+> Result
+> 
+> 
+> 
+> 1
+> 4
+> 1 3 5 7
+> 3
+> 4 6 2
+> [1, 2, 3, 4, 5, 6, 7]
+> 
+> 
+> 
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Test | Input | Result |
+| --- | --- | --- |
+| 1 | 4<br>1 3 5 7<br>3<br>4 6 2 | [1, 2, 3, 4, 5, 6, 7] |
+
+**Status**: Passed all tests! ✅
+
+
+**Solution Code (java):**
+```java
+import java.util.*;
+
+public class InsertSortedWithListIterator {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        List<Integer> list = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            list.add(sc.nextInt());
+        }
+
+        int m = sc.nextInt();
+
+        for (int i = 0; i < m; i++) {
+            int valueToInsert = sc.nextInt();
+
+            ListIterator<Integer> iterator = list.listIterator();
+            boolean inserted = false;
+
+            while (iterator.hasNext()) {
+                int current = iterator.next();
+                if (valueToInsert < current) {
+                    iterator.previous(); 
+                    iterator.add(valueToInsert);
+                    inserted = true;
+                    break;
+                }
+            }
+
+            if (!inserted) {
+                list.add(valueToInsert);
+            }
+        }
+
+        System.out.println(list);
+        sc.close();
+    }
+}
+```
+
+### Question 3
+
+**Question Text:**
+> Write a Java program that:
+> 
+> 
+> Reads n strings from the user into a List<String>.
+> 
+> 
+> Uses a ListIterator to replace each string that starts with 'A' or 'a' with the string "Replaced".
+> 
+> 
+> Prints the updated list.
+> 
+> For example:
+> 
+> 
+> Test
+> Input
+> Result
+> 
+> 
+> 
+> 1
+> 4
+> Ant Bat Alligator Cat
+> 
+> [Replaced, Bat, Replaced, Cat]
+> 
+> 
+> 
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Test | Input | Result |
+| --- | --- | --- |
+| 1 | 4<br>Ant Bat Alligator Cat | [Replaced, Bat, Replaced, Cat] |
+
+**Status**: Passed all tests! ✅
+
+
+**Solution Code (java):**
+```java
+import java.util.*;
+
+public class ReplacePatternWithListIterator {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        List<String> list = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            list.add(sc.next());
+        }
+
+        ListIterator<String> iterator = list.listIterator();
+
+        while (iterator.hasNext()) {
+            String word = iterator.next();
+            if (word.startsWith("A") || word.startsWith("a")) {
+                iterator.set("Replaced");
+            }
+        }
+
+        System.out.println(list);
+        sc.close();
+    }
+}
+```
+
+### Question 4
+
+**Question Text:**
+> Write a Java program that:
+> 
+> 
+> Reads n integers from the user into a List<Integer>.
+> 
+> 
+> Uses a ListIterator to find and print the middle element of the list.
+> 
+> 
+> If the list size is even, print the first of the two middle elements.
+> 
+> For example:
+> 
+> 
+> Test
+> Input
+> Result
+> 
+> 
+> 
+> 1
+> 5
+> 10 20 30 40 50
+> Middle element: 30
+> 
+> 
+> 
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Test | Input | Result |
+| --- | --- | --- |
+| 1 | 5<br>10 20 30 40 50 | Middle element: 30 |
+
+**Status**: Passed all tests! ✅
+
+
+**Solution Code (java):**
+```java
+import java.util.*;
+
+public class FindMiddleWithListIterator {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        List<Integer> list = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            list.add(sc.nextInt());
+        }
+
+        if (list.isEmpty()) {
+            return;
+        }
+
+        int middleIndex = (n - 1) / 2;
+        ListIterator<Integer> iterator = list.listIterator();
+        int index = 0;
+        int middleElement = 0;
+
+        while (iterator.hasNext()) {
+            int value = iterator.next();
+            if (index == middleIndex) {
+                middleElement = value;
+                break;
+            }
+            index++;
+        }
+
+        System.out.println("Middle element: " + middleElement);
+        sc.close();
+    }
+}
+```
+
+### Question 5
+
+**Question Text:**
+> Write a Java program that:
+> 
+> 
+> Reads n integers from the user into a List<Integer>.
+> 
+> 
+> Uses a ListIterator to split the list into two separate lists:
+> 
+> 
+> First half: contains the first n/2 elements (if n is odd, the first half gets the smaller part).
+> 
+> 
+> Second half: contains the remaining elements.
+> 
+> 
+> 
+> 
+> Prints both lists.
+> 
+> For example:
+> 
+> 
+> Test
+> Input
+> Result
+> 
+> 
+> 
+> 1
+> 6
+> 1 2 3 4 5 6
+> First half: [1, 2, 3]
+> Second half: [4, 5, 6]
+> 
+> 
+> 
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Test | Input | Result |
+| --- | --- | --- |
+| 1 | 6<br>1 2 3 4 5 6 | First half: [1, 2, 3]<br>Second half: [4, 5, 6] |
+
+**Status**: Passed all tests! ✅
+
+
+**Solution Code (java):**
+```java
+import java.util.*;
+
+public class SplitListWithListIterator {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        List<Integer> list = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            list.add(sc.nextInt());
+        }
+
+        List<Integer> firstHalf = new ArrayList<>();
+        List<Integer> secondHalf = new ArrayList<>();
+
+        int splitIndex = n / 2;
+        ListIterator<Integer> iterator = list.listIterator();
+        int index = 0;
+
+        while (iterator.hasNext()) {
+            int value = iterator.next();
+            if (index < splitIndex) {
+                firstHalf.add(value);
+            } else {
+                secondHalf.add(value);
+            }
+            index++;
+        }
+
+        System.out.println("First half: " + firstHalf);
+        System.out.println("Second half: " + secondHalf);
+
+        sc.close();
+    }
+}
+```
+
+---
+

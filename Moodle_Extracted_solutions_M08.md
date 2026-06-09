@@ -13,7 +13,7 @@ Total Quizzes Scraped: 5
 ---
 
 ## 
-- **Section**: M08T01 - HashSet, LinkedHashSet and its Operations
+- **Section**: M08T01 - Home Work Coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22112)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=277566&cmid=22112&showall=1)
 
@@ -420,7 +420,7 @@ public class EmployeeHashSetSearch {
 ---
 
 ## 
-- **Section**: M08T02 - TreeSet and its Operations
+- **Section**: M08T02 - Home Work Coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22113)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=278613&cmid=22113&showall=1)
 
@@ -862,7 +862,7 @@ public class SmallerElementsCount {
 ---
 
 ## 
-- **Section**: M08T03 - Utility Classes using Set
+- **Section**: M08T03 - Home Work Coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=21305)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=278640&cmid=21305&showall=1)
 
@@ -1264,7 +1264,7 @@ public class SortStringArray {
 ---
 
 ## 
-- **Section**: M08T04 - HashMap, LinkedHashMap and their Operations
+- **Section**: M08T04 - Home Work Coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22411)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=278658&cmid=22411&showall=1)
 
@@ -1690,7 +1690,7 @@ public class TopKFrequentElements {
 ---
 
 ## 
-- **Section**: M08T05 - TreeMap, Operations and Utility Classes
+- **Section**: M08T05 - Home Work Coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22410)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=278674&cmid=22410&showall=1)
 

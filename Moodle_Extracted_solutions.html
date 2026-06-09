@@ -2783,6 +2783,60 @@
       localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(completedQuizzes));
     }
 
+    function getQuizSortKey(title) {
+      const match = title.match(/M(\d+)T(\d+)\s*-\s*(.*)/i);
+      if (match) {
+        const moduleNum = parseInt(match[1], 10);
+        const taskNum = parseInt(match[2], 10);
+        const typeStr = match[3].toLowerCase().trim();
+        
+        let typePriority = 99;
+        if (typeStr.includes('live')) {
+          typePriority = 1;
+        } else if (typeStr.includes('class')) {
+          typePriority = 2;
+        } else if (typeStr.includes('homework') || typeStr.includes('home work') || typeStr.includes('seb')) {
+          typePriority = 3;
+        }
+        
+        return {
+          isMatched: true,
+          moduleNum,
+          taskNum,
+          typePriority,
+          typeStr,
+          original: title
+        };
+      }
+      return {
+        isMatched: false,
+        original: title
+      };
+    }
+
+    function compareQuizEntries(a, b) {
+      const keyA = getQuizSortKey(a.quiz.title);
+      const keyB = getQuizSortKey(b.quiz.title);
+      
+      if (keyA.isMatched && keyB.isMatched) {
+        if (keyA.moduleNum !== keyB.moduleNum) {
+          return keyA.moduleNum - keyB.moduleNum;
+        }
+        if (keyA.taskNum !== keyB.taskNum) {
+          return keyA.taskNum - keyB.taskNum;
+        }
+        if (keyA.typePriority !== keyB.typePriority) {
+          return keyA.typePriority - keyB.typePriority;
+        }
+        return keyA.typeStr.localeCompare(keyB.typeStr);
+      }
+      
+      if (keyA.isMatched && !keyB.isMatched) return -1;
+      if (!keyA.isMatched && keyB.isMatched) return 1;
+      
+      return keyA.original.localeCompare(keyB.original);
+    }
+
     function renderSidebarMenu(items) {
       sidebarMenuList.innerHTML = '';
       
@@ -2794,7 +2848,13 @@
         sections[item.section].push({ quiz: item, originalIndex: index });
       });
 
-      Object.keys(sections).forEach(sectionName => {
+      const sortedSectionNames = Object.keys(sections).sort((a, b) => {
+        const numA = parseInt(a.replace(/\D/g, ''), 10) || 0;
+        const numB = parseInt(b.replace(/\D/g, ''), 10) || 0;
+        return numA - numB;
+      });
+
+      sortedSectionNames.forEach(sectionName => {
         const group = document.createElement('div');
         group.className = 'section-group';
         
@@ -2803,7 +2863,9 @@
         title.textContent = sectionName;
         group.appendChild(title);
 
-        sections[sectionName].forEach(entry => {
+        const sortedEntries = [...sections[sectionName]].sort(compareQuizEntries);
+
+        sortedEntries.forEach(entry => {
           const quizKey = entry.quiz.reviewUrl || entry.quiz.url || (entry.quiz.section + '||' + entry.quiz.title + '||' + entry.originalIndex);
           const isCompleted = completedQuizzes.includes(quizKey);
 
@@ -2977,7 +3039,13 @@
           sections[entry.item.section].push({ quiz: entry.item, originalIndex: entry.index });
         });
 
-        Object.keys(sections).forEach(sectionName => {
+        const sortedSectionNames = Object.keys(sections).sort((a, b) => {
+          const numA = parseInt(a.replace(/\D/g, ''), 10) || 0;
+          const numB = parseInt(b.replace(/\D/g, ''), 10) || 0;
+          return numA - numB;
+        });
+
+        sortedSectionNames.forEach(sectionName => {
           const group = document.createElement('div');
           group.className = 'section-group';
           
@@ -2986,7 +3054,9 @@
           title.textContent = sectionName;
           group.appendChild(title);
 
-          sections[sectionName].forEach(entry => {
+          const sortedEntries = [...sections[sectionName]].sort(compareQuizEntries);
+
+          sortedEntries.forEach(entry => {
             const quizKey = entry.quiz.reviewUrl || entry.quiz.url || (entry.quiz.section + '||' + entry.quiz.title + '||' + entry.originalIndex);
             const isCompleted = completedQuizzes.includes(quizKey);
 
