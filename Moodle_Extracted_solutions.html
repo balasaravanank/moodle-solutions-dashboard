@@ -2252,6 +2252,30 @@
     ]
   },
   {
+    "title": "M09T01 - Stack using Arrays and Linked List",
+    "section": "Module 09",
+    "url": "https://training2.saveetha.in/mod/quiz/view.php?id=22068",
+    "reviewUrl": "https://training2.saveetha.in/mod/quiz/review.php?attempt=279645&cmid=22068&showall=1",
+    "questions": [
+      {
+        "number": "Question 1",
+        "text": "Sort the elements of a stack in ascending order.\nWrite a Java program to sort the elements of a given stack in ascending order.For example:\n\nInput\nResult\n\n5 1 4 2 9\n1 2 4 5 9\n\nAnswer:(penalty regime: 0 %)",
+        "code": "import java.util.Scanner;\n\npublic class Stack {\n    private int[] arr;\n    private int top;\n    \n      // Constructor\n    public Stack(int size) {\n        arr = new int[size];\n        top = -1;\n      }\n    \n      // Push element to stack\n    public void push(int num) {\n        if (top == arr.length - 1) {\n          System.out.println(\"Stack is full\");\n        } else {\n          arr[++top] = num;\n        }\n      }\n    \n      // Pop element from stack\n      public int pop() {\n        if (top == -1) {\n          System.out.println(\"Stack Underflow\");\n          return -1;\n        } else {\n          return arr[top--];\n        }\n      }\n    \n      // Peek top element\n      public int peek() {\n        if (top == -1) {\n          System.out.println(\"Stack is empty\");\n          return -1;\n        } else {\n          return arr[top];\n        }\n      }\n    \n      // Check if stack is empty\n      public boolean isEmpty() {\n        return top == -1;\n      }\n    \n      // Sort so smallest is on top\n    public void sort() {\n        //Type code here....\n        Stack temp = new Stack(arr.length);\n    \n        while (!this.isEmpty()) {\n            int current = this.pop();\n            while (!temp.isEmpty() && temp.peek() > current) {\n                this.push(temp.pop());\n            }\n    \n            temp.push(current);\n        }\n        while (!temp.isEmpty()) {\n            this.push(temp.pop());\n        }\n    }\n    //Type code here....\n    public void display() {\n        while (!isEmpty()) {\n            System.out.print(pop() + \" \");\n        }\n    }\n\n  // Main method\n  public static void main(String[] args) {\n    Scanner scanner = new Scanner(System.in);\n\n    String[] input = scanner.nextLine().trim().split(\"\\\\s+\");\n    int size = input.length;\n\n    Stack stack = new Stack(size);\n\n    for (String s : input) {\n      stack.push(Integer.parseInt(s));\n    }\n\n\n    stack.sort();\n\n    stack.display();\n\n    scanner.close();\n  }\n}",
+        "lang": "java",
+        "testCasesHtml": "<table class=\"extracted-test-table\"><thead><tr><th>Input</th><th>Result</th></tr></thead><tbody><tr><td>5 1 4 2 9</td><td>1 2 4 5 9</td></tr></tbody></table><div class=\"overall-status-badge success\">Passed all tests! ✅</div>",
+        "testCasesMd": "| Input | Result |\n| --- | --- |\n| 5 1 4 2 9 | 1 2 4 5 9 |"
+      },
+      {
+        "number": "Question 2",
+        "text": "Get the nth element from the top of the stack.\nWrite a Java program to get the nth element from the top of the stack.For example:\n\nInput\nResult\n\n3 5 67 8 98\n3\nStack elements (top to bottom): 98 8 67 5 3\nThe 3th element from the top is: 67\n\nAnswer:(penalty regime: 0 %)",
+        "code": "import java.util.Scanner;\n\npublic class Stack {\n  private int[] arr;\n  private int top;\n\n  // Constructor\n  public Stack(int size) {\n    arr = new int[size];\n    top = -1;\n  }\n\n  public void push(int num) {\n    if (top == arr.length - 1) {\n      System.out.println(\"Stack is full\");\n    } else {\n      arr[++top] = num;\n    }\n  }\n\n  public boolean isEmpty() {\n    return top == -1;\n  }\n\n  public int getNthElementFromTop(int n) {\n    //Type code here...\n    if (n <= 0 || n > top + 1) {\n        System.out.println(\"Invalid n\");\n        return -1;\n    }\n    return arr[top - n + 1];\n  }\n\n  public void display() {\n    if (top == -1) {\n      System.out.println(\"Stack is empty\");\n    } else {\n      System.out.print(\"Stack elements (top to bottom): \");\n      for (int i = top; i >= 0; i--) {\n        System.out.print(arr[i] + \" \");\n      }\n      System.out.println();\n    }\n  }\n\n  public static void main(String[] args) {\n    Scanner scanner = new Scanner(System.in);\n\n    String[] input = scanner.nextLine().trim().split(\"\\\\s+\");\n\n    Stack stack = new Stack(input.length);\n    for (String s : input) {\n      stack.push(Integer.parseInt(s));\n    }\n\n    int n = scanner.nextInt();\n    \n    stack.display();\n\n    int result = stack.getNthElementFromTop(n);\n    if (result != -1) {\n      System.out.println(\"The \" + n + \"th element from the top is: \" + result);\n    }\n\n    scanner.close();\n  }\n}",
+        "lang": "java",
+        "testCasesHtml": "<table class=\"extracted-test-table\"><thead><tr><th>Input</th><th>Result</th></tr></thead><tbody><tr><td>3 5 67 8 98<br>3</td><td>Stack elements (top to bottom): 98 8 67 5 3<br>The 3th element from the top is: 67</td></tr></tbody></table><div class=\"overall-status-badge success\">Passed all tests! ✅</div>",
+        "testCasesMd": "| Input | Result |\n| --- | --- |\n| 3 5 67 8 98<br>3 | Stack elements (top to bottom): 98 8 67 5 3<br>The 3th element from the top is: 67 |"
+      }
+    ]
+  },
+  {
     "title": "M09T05 - Priority Queue and Heap",
     "section": "Module 09",
     "url": "https://training2.saveetha.in/mod/quiz/view.php?id=22061",
@@ -2416,30 +2440,6 @@
         "lang": "java",
         "testCasesHtml": "<table class=\"extracted-test-table\"><thead><tr><th>Input</th><th>Result</th></tr></thead><tbody><tr><td>{ [ ( ) ] }</td><td>true</td></tr></tbody></table><div class=\"overall-status-badge success\">Passed all tests! ✅</div>",
         "testCasesMd": "| Input | Result |\n| --- | --- |\n| { [ ( ) ] } | true |"
-      }
-    ]
-  },
-  {
-    "title": "M09T11 - Stack using Arrays and Linked List",
-    "section": "Module 09",
-    "url": "https://training2.saveetha.in/mod/quiz/view.php?id=22068",
-    "reviewUrl": "https://training2.saveetha.in/mod/quiz/review.php?attempt=279645&cmid=22068&showall=1",
-    "questions": [
-      {
-        "number": "Question 1",
-        "text": "Sort the elements of a stack in ascending order.\nWrite a Java program to sort the elements of a given stack in ascending order.For example:\n\nInput\nResult\n\n5 1 4 2 9\n1 2 4 5 9\n\nAnswer:(penalty regime: 0 %)",
-        "code": "import java.util.Scanner;\n\npublic class Stack {\n    private int[] arr;\n    private int top;\n    \n      // Constructor\n    public Stack(int size) {\n        arr = new int[size];\n        top = -1;\n      }\n    \n      // Push element to stack\n    public void push(int num) {\n        if (top == arr.length - 1) {\n          System.out.println(\"Stack is full\");\n        } else {\n          arr[++top] = num;\n        }\n      }\n    \n      // Pop element from stack\n      public int pop() {\n        if (top == -1) {\n          System.out.println(\"Stack Underflow\");\n          return -1;\n        } else {\n          return arr[top--];\n        }\n      }\n    \n      // Peek top element\n      public int peek() {\n        if (top == -1) {\n          System.out.println(\"Stack is empty\");\n          return -1;\n        } else {\n          return arr[top];\n        }\n      }\n    \n      // Check if stack is empty\n      public boolean isEmpty() {\n        return top == -1;\n      }\n    \n      // Sort so smallest is on top\n    public void sort() {\n        //Type code here....\n        Stack temp = new Stack(arr.length);\n    \n        while (!this.isEmpty()) {\n            int current = this.pop();\n            while (!temp.isEmpty() && temp.peek() > current) {\n                this.push(temp.pop());\n            }\n    \n            temp.push(current);\n        }\n        while (!temp.isEmpty()) {\n            this.push(temp.pop());\n        }\n    }\n    //Type code here....\n    public void display() {\n        while (!isEmpty()) {\n            System.out.print(pop() + \" \");\n        }\n    }\n\n  // Main method\n  public static void main(String[] args) {\n    Scanner scanner = new Scanner(System.in);\n\n    String[] input = scanner.nextLine().trim().split(\"\\\\s+\");\n    int size = input.length;\n\n    Stack stack = new Stack(size);\n\n    for (String s : input) {\n      stack.push(Integer.parseInt(s));\n    }\n\n\n    stack.sort();\n\n    stack.display();\n\n    scanner.close();\n  }\n}",
-        "lang": "java",
-        "testCasesHtml": "<table class=\"extracted-test-table\"><thead><tr><th>Input</th><th>Result</th></tr></thead><tbody><tr><td>5 1 4 2 9</td><td>1 2 4 5 9</td></tr></tbody></table><div class=\"overall-status-badge success\">Passed all tests! ✅</div>",
-        "testCasesMd": "| Input | Result |\n| --- | --- |\n| 5 1 4 2 9 | 1 2 4 5 9 |"
-      },
-      {
-        "number": "Question 2",
-        "text": "Get the nth element from the top of the stack.\nWrite a Java program to get the nth element from the top of the stack.For example:\n\nInput\nResult\n\n3 5 67 8 98\n3\nStack elements (top to bottom): 98 8 67 5 3\nThe 3th element from the top is: 67\n\nAnswer:(penalty regime: 0 %)",
-        "code": "import java.util.Scanner;\n\npublic class Stack {\n  private int[] arr;\n  private int top;\n\n  // Constructor\n  public Stack(int size) {\n    arr = new int[size];\n    top = -1;\n  }\n\n  public void push(int num) {\n    if (top == arr.length - 1) {\n      System.out.println(\"Stack is full\");\n    } else {\n      arr[++top] = num;\n    }\n  }\n\n  public boolean isEmpty() {\n    return top == -1;\n  }\n\n  public int getNthElementFromTop(int n) {\n    //Type code here...\n    if (n <= 0 || n > top + 1) {\n        System.out.println(\"Invalid n\");\n        return -1;\n    }\n    return arr[top - n + 1];\n  }\n\n  public void display() {\n    if (top == -1) {\n      System.out.println(\"Stack is empty\");\n    } else {\n      System.out.print(\"Stack elements (top to bottom): \");\n      for (int i = top; i >= 0; i--) {\n        System.out.print(arr[i] + \" \");\n      }\n      System.out.println();\n    }\n  }\n\n  public static void main(String[] args) {\n    Scanner scanner = new Scanner(System.in);\n\n    String[] input = scanner.nextLine().trim().split(\"\\\\s+\");\n\n    Stack stack = new Stack(input.length);\n    for (String s : input) {\n      stack.push(Integer.parseInt(s));\n    }\n\n    int n = scanner.nextInt();\n    \n    stack.display();\n\n    int result = stack.getNthElementFromTop(n);\n    if (result != -1) {\n      System.out.println(\"The \" + n + \"th element from the top is: \" + result);\n    }\n\n    scanner.close();\n  }\n}",
-        "lang": "java",
-        "testCasesHtml": "<table class=\"extracted-test-table\"><thead><tr><th>Input</th><th>Result</th></tr></thead><tbody><tr><td>3 5 67 8 98<br>3</td><td>Stack elements (top to bottom): 98 8 67 5 3<br>The 3th element from the top is: 67</td></tr></tbody></table><div class=\"overall-status-badge success\">Passed all tests! ✅</div>",
-        "testCasesMd": "| Input | Result |\n| --- | --- |\n| 3 5 67 8 98<br>3 | Stack elements (top to bottom): 98 8 67 5 3<br>The 3th element from the top is: 67 |"
       }
     ]
   },

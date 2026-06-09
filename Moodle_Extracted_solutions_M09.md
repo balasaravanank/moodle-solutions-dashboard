@@ -8,7 +8,7 @@ Total Quizzes Scraped: 1
 
 ---
 
-## 
+## M09T01 - Stack using Arrays and Linked List
 - **Section**: Stack using Arrays and Linked List
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22068)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=279645&cmid=22068&showall=1)

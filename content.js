@@ -365,6 +365,14 @@ async function runScrapingQueue(quizzes, courseTitle) {
       if (!viewResponse.ok) throw new Error(`HTTP error ${viewResponse.status}`);
       const viewHtml = await viewResponse.text();
       const viewDoc = parser.parseFromString(viewHtml, 'text/html');
+
+      // 1b. Grab the actual quiz activity name from the page <h1>
+      //     This is the most reliable source — e.g. "M09T01 - Live Coding"
+      const pageH1 = viewDoc.querySelector('.page-header-headings h1, h1[id], h1');
+      const pageTitle = cleanTitle(pageH1?.textContent || '');
+      if (pageTitle && !quiz.title) {
+        quiz.title = pageTitle;
+      }
       
       // 2. Locate attempt review links
       const reviewLinks = Array.from(viewDoc.querySelectorAll('a[href*="/mod/quiz/review.php?attempt="]'));
