@@ -3240,21 +3240,22 @@
       return keyA.original.localeCompare(keyB.original);
     }
 
-    function getTaskGroup(title) {
-      const match = title.match(/T(d+)/i);
+    function getTaskGroup(title, sectionName) {
+      const match = title.match(/(Md+Td+)/i);
       if (match) {
-        return "Task " + match[1];
+        return match[1].toUpperCase();
       }
+      
+      const modMatch = sectionName.match(/Modules*(d+)/i);
+      const modNum = modMatch ? String(modMatch[1]).padStart(2, '0') : '00';
+      
       if (title.toLowerCase().includes("model lab")) {
-        return "Model Lab";
+        return "M" + modNum + " - Model Lab";
       }
       if (title.toLowerCase().includes("end semester")) {
-        return "End Semester";
+        return "M" + modNum + " - End Sem";
       }
-      if (title.toLowerCase().includes("practical")) {
-        return "Practical Exam";
-      }
-      return "General";
+      return "M" + modNum + " - General";
     }
 
     function renderSidebarMenu(items) {
@@ -3285,95 +3286,57 @@
 
         const sortedEntries = [...sections[sectionName]].sort(compareQuizEntries);
 
-        // Group entries by task
-        const taskGroups = {};
         sortedEntries.forEach(entry => {
-          const taskName = getTaskGroup(entry.quiz.title);
-          if (!taskGroups[taskName]) {
-            taskGroups[taskName] = [];
+          const quizKey = entry.quiz.reviewUrl || entry.quiz.url || (entry.quiz.section + '||' + entry.quiz.title + '||' + entry.originalIndex);
+          const isCompleted = completedQuizzes.includes(quizKey);
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'quiz-link-wrapper';
+
+          const link = document.createElement('div');
+          link.className = 'quiz-link';
+          if (entry.originalIndex === activeQuizIndex) {
+            link.classList.add('active');
           }
-          taskGroups[taskName].push(entry);
-        });
-
-        Object.keys(taskGroups).forEach(taskName => {
-          const taskDiv = document.createElement('div');
-          taskDiv.className = 'task-group';
-
-          const hasActive = taskGroups[taskName].some(e => e.originalIndex === activeQuizIndex);
-          const isCollapsed = !hasActive;
-          if (isCollapsed) {
-            taskDiv.classList.add('collapsed');
+          if (isCompleted) {
+            link.classList.add('completed');
           }
-
-          const header = document.createElement('div');
-          header.className = 'task-group-header';
-          header.innerHTML = `
-            <span class="task-arrow">▼</span>
-            <span class="task-group-title">${taskName}</span>
+          
+          link.innerHTML = `
+            <span class="quiz-title-txt" title="\${entry.quiz.title}">\${entry.quiz.title}</span>
+            <span class="quiz-meta-txt">\${entry.quiz.questions.length} questions</span>
           `;
-          header.addEventListener('click', () => {
-            taskDiv.classList.toggle('collapsed');
-          });
-          taskDiv.appendChild(header);
 
-          const contentDiv = document.createElement('div');
-          contentDiv.className = 'task-group-content';
-
-          taskGroups[taskName].forEach(entry => {
-            const quizKey = entry.quiz.reviewUrl || entry.quiz.url || (entry.quiz.section + '||' + entry.quiz.title + '||' + entry.originalIndex);
-            const isCompleted = completedQuizzes.includes(quizKey);
-
-            const wrapper = document.createElement('div');
-            wrapper.className = 'quiz-link-wrapper';
-
-            const link = document.createElement('div');
-            link.className = 'quiz-link';
-            if (entry.originalIndex === activeQuizIndex) {
-              link.classList.add('active');
+          link.addEventListener('click', () => {
+            selectQuiz(entry.originalIndex);
+            // Close mobile menu when a quiz is selected
+            if (window.innerWidth <= 768) {
+              sidebarDrawer.classList.remove('open');
+              sidebarBackdrop.classList.remove('active');
             }
-            if (isCompleted) {
+          });
+
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.className = 'completion-checkbox';
+          chk.checked = isCompleted;
+          chk.title = 'Mark as completed';
+          chk.addEventListener('click', (e) => {
+            e.stopPropagation();
+          });
+          chk.addEventListener('change', (e) => {
+            const checked = e.target.checked;
+            toggleCompletion(quizKey, checked);
+            if (checked) {
               link.classList.add('completed');
+            } else {
+              link.classList.remove('completed');
             }
-            
-            link.innerHTML = `
-              <span class="quiz-title-txt" title="${entry.quiz.title}">${entry.quiz.title}</span>
-              <span class="quiz-meta-txt">${entry.quiz.questions.length} questions</span>
-            `;
-
-            link.addEventListener('click', () => {
-              selectQuiz(entry.originalIndex);
-              // Close mobile menu when a quiz is selected
-              if (window.innerWidth <= 768) {
-                sidebarDrawer.classList.remove('open');
-                sidebarBackdrop.classList.remove('active');
-              }
-            });
-
-            const chk = document.createElement('input');
-            chk.type = 'checkbox';
-            chk.className = 'completion-checkbox';
-            chk.checked = isCompleted;
-            chk.title = 'Mark as completed';
-            chk.addEventListener('click', (e) => {
-              e.stopPropagation();
-            });
-            chk.addEventListener('change', (e) => {
-              const checked = e.target.checked;
-              toggleCompletion(quizKey, checked);
-              if (checked) {
-                link.classList.add('completed');
-              } else {
-                link.classList.remove('completed');
-              }
-            });
-
-            wrapper.appendChild(link);
-            wrapper.appendChild(chk);
-            contentDiv.appendChild(wrapper);
           });
 
-          taskDiv.appendChild(contentDiv);
-          group.appendChild(taskDiv);
+          wrapper.appendChild(link);
+          wrapper.appendChild(chk);
+          group.appendChild(wrapper);
         });
 
         sidebarMenuList.appendChild(group);
@@ -3485,10 +3448,7 @@
             // Also search inside every question's text and code
             return entry.item.questions.some(q =>
               q.text.toLowerCase().includes(query) || q.code.toLowerCase().includes(query)
-            );
-          });
-        
-        sidebarMenuList.innerHTML = '';
+                sidebarMenuList.innerHTML = '';
         const sections = {};
         filtered.forEach(entry => {
           if (!sections[entry.item.section]) {
@@ -3514,83 +3474,51 @@
 
           const sortedEntries = [...sections[sectionName]].sort(compareQuizEntries);
 
-          // Group entries by task
-          const taskGroups = {};
           sortedEntries.forEach(entry => {
-            const taskName = getTaskGroup(entry.quiz.title);
-            if (!taskGroups[taskName]) {
-              taskGroups[taskName] = [];
-            }
-            taskGroups[taskName].push(entry);
-          });
+            const quizKey = entry.quiz.reviewUrl || entry.quiz.url || (entry.quiz.section + '||' + entry.quiz.title + '||' + entry.originalIndex);
+            const isCompleted = completedQuizzes.includes(quizKey);
 
-          Object.keys(taskGroups).forEach(taskName => {
-            const taskDiv = document.createElement('div');
-            taskDiv.className = 'task-group';
+            const wrapper = document.createElement('div');
+            wrapper.className = 'quiz-link-wrapper';
 
-            const header = document.createElement('div');
-            header.className = 'task-group-header';
-            header.innerHTML = `
-              <span class="task-arrow">▼</span>
-              <span class="task-group-title">${taskName}</span>
+            const link = document.createElement('div');
+            link.className = 'quiz-link';
+            if (entry.originalIndex === activeQuizIndex) link.classList.add('active');
+            if (isCompleted) link.classList.add('completed');
+
+            link.innerHTML = `
+              <span class="quiz-title-txt" title="\${entry.quiz.title}">\${entry.quiz.title}</span>
+              <span class="quiz-meta-txt">\${entry.quiz.questions.length} questions</span>
             `;
-            header.addEventListener('click', () => {
-              taskDiv.classList.toggle('collapsed');
-            });
-            taskDiv.appendChild(header);
-
-            const contentDiv = document.createElement('div');
-            contentDiv.className = 'task-group-content';
-
-            taskGroups[taskName].forEach(entry => {
-              const quizKey = entry.quiz.reviewUrl || entry.quiz.url || (entry.quiz.section + '||' + entry.quiz.title + '||' + entry.originalIndex);
-              const isCompleted = completedQuizzes.includes(quizKey);
-
-              const wrapper = document.createElement('div');
-              wrapper.className = 'quiz-link-wrapper';
-
-              const link = document.createElement('div');
-              link.className = 'quiz-link';
-              if (entry.originalIndex === activeQuizIndex) link.classList.add('active');
-              if (isCompleted) link.classList.add('completed');
-
-              link.innerHTML = `
-                <span class="quiz-title-txt" title="${entry.quiz.title}">${entry.quiz.title}</span>
-                <span class="quiz-meta-txt">${entry.quiz.questions.length} questions</span>
-              `;
-              link.addEventListener('click', () => {
-                selectQuiz(entry.originalIndex);
-                if (window.innerWidth <= 768) {
-                  sidebarDrawer.classList.remove('open');
-                  sidebarBackdrop.classList.remove('active');
-                }
-              });
-
-              const chk = document.createElement('input');
-              chk.type = 'checkbox';
-              chk.className = 'completion-checkbox';
-              chk.checked = isCompleted;
-              chk.title = 'Mark as completed';
-              chk.addEventListener('click', (e) => {
-                e.stopPropagation();
-              });
-              chk.addEventListener('change', (e) => {
-                const checked = e.target.checked;
-                toggleCompletion(quizKey, checked);
-                if (checked) {
-                  link.classList.add('completed');
-                } else {
-                  link.classList.remove('completed');
-                }
-              });
-
-              wrapper.appendChild(link);
-              wrapper.appendChild(chk);
-              contentDiv.appendChild(wrapper);
+            link.addEventListener('click', () => {
+              selectQuiz(entry.originalIndex);
+              if (window.innerWidth <= 768) {
+                sidebarDrawer.classList.remove('open');
+                sidebarBackdrop.classList.remove('active');
+              }
             });
 
-            taskDiv.appendChild(contentDiv);
-            group.appendChild(taskDiv);
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.className = 'completion-checkbox';
+            chk.checked = isCompleted;
+            chk.title = 'Mark as completed';
+            chk.addEventListener('click', (e) => {
+              e.stopPropagation();
+            });
+            chk.addEventListener('change', (e) => {
+              const checked = e.target.checked;
+              toggleCompletion(quizKey, checked);
+              if (checked) {
+                link.classList.add('completed');
+              } else {
+                link.classList.remove('completed');
+              }
+            });
+
+            wrapper.appendChild(link);
+            wrapper.appendChild(chk);
+            group.appendChild(wrapper);
           });
           sidebarMenuList.appendChild(group);
         });
