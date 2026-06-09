@@ -4,6 +4,7 @@ Generated on: 6/9/2026, 9:08:53 PM
 Total Quizzes Scraped: 7
 
 ## Table of Contents
+
 - [](#)
 - [](#)
 - [](#)
@@ -14,42 +15,39 @@ Total Quizzes Scraped: 7
 
 ---
 
-## 
-- **Section**: M10T01-Tree Data structure, Types of trees, Binary Trees, Tree Traversal- Inorder, preorder, postorder
+##
+
+- **Section**: M10T01- Homework coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22457)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=288412&cmid=22457&showall=1)
 
 ### Question 1
 
 **Question Text:**
+
 > Given two integer arrays preorder and inorder where preorder is the preorder traversal of a binary tree and inorder is the inorder traversal of the same tree, construct and return the binary tree.
+>
 >  
 > Example 1:
-> 
+>
 > Input: preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]
 > Output: [3,9,20,null,null,15,7]
-> 
+>
 > Example 2:
 > Input: preorder = [-1], inorder = [-1]
 > Output: [-1]For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 3 9 20 15 7
 > 9 3 15 20 7
 > [3, 9, 20, null, null, 15, 7]
-> 
-> 
+>
 > -1
 > -1
 > [-1]
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -60,8 +58,8 @@ Total Quizzes Scraped: 7
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -153,55 +151,48 @@ public class ConstructBinaryTree {
 ### Question 2
 
 **Question Text:**
+
 > Given the root of a binary tree, return the inorder traversal of its nodes' values.(Use Iterative method)
+>
 >  
 > Example 1:
-> 
+>
 > Input: root = [1,null,2,3]
 > Output: [1,3,2]
 > Explanation:
-> 
-> 
+>
 > Example 2:
-> 
+>
 > Input: root = [1,2,3,4,5,null,8,null,null,6,7,9]
 > Output: [4,2,6,5,7,1,3,9,8]
 > Explanation:
-> 
-> 
+>
 > Example 3:
-> 
+>
 > Input: root = []
 > Output: []
-> 
+>
 > Example 4:
-> 
+>
 > Input: root = [1]
 > Output: [1]
-> 
+>
 >  
 > Constraints:
-> 
+>
 > The number of nodes in the tree is in the range [0, 100].
 > -100 <= Node.val <= 100
 > For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 1 null 2 3
 > [1, 3, 2]
-> 
-> 
+>
 > 1 2 3 4 5
 > [4, 2, 5, 1, 3]
-> 
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -212,8 +203,8 @@ public class ConstructBinaryTree {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -262,7 +253,7 @@ public class InorderRecursive {
 
         inorder(root.left, result);   // Left
         result.add(root.val);         // Root
-        inorder(root.right, result); 
+        inorder(root.right, result);
     }
 
     public static void main(String[] args) {
@@ -283,55 +274,48 @@ public class InorderRecursive {
 ### Question 3
 
 **Question Text:**
+
 > Given the root of a binary tree, return the inorder traversal of its nodes' values.
+>
 >  
 > Example 1:
-> 
+>
 > Input: root = [1,null,2,3]
 > Output: [1,3,2]
 > Explanation:
-> 
-> 
+>
 > Example 2:
-> 
+>
 > Input: root = [1,2,3,4,5,null,8,null,null,6,7,9]
 > Output: [4,2,6,5,7,1,3,9,8]
 > Explanation:
-> 
-> 
+>
 > Example 3:
-> 
+>
 > Input: root = []
 > Output: []
-> 
+>
 > Example 4:
-> 
+>
 > Input: root = [1]
 > Output: [1]
-> 
+>
 >  
 > Constraints:
-> 
+>
 > The number of nodes in the tree is in the range [0, 100].
 > -100 <= Node.val <= 100
 > For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 1 null 2 3
 > [1, 3, 2]
-> 
-> 
+>
 > 1 2 3 4 5
 > [4, 2, 5, 1, 3]
-> 
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -342,8 +326,8 @@ public class InorderRecursive {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -389,7 +373,7 @@ public class InorderIterative {
         List<Integer> result = new ArrayList<>();
         Stack<TreeNode> stack = new Stack<>();
         TreeNode current = root;
-    
+
         while (current != null || !stack.isEmpty()) {
             while (current != null) {
                 stack.push(current);
@@ -399,7 +383,7 @@ public class InorderIterative {
             result.add(current.val);
             current = current.right;
         }
-    
+
         return result;
     }
 
@@ -419,34 +403,30 @@ public class InorderIterative {
 ### Question 4
 
 **Question Text:**
+
 > Given two integer arrays inorder and postorder where inorder is the inorder traversal of a binary tree and postorder is the postorder traversal of the same tree, construct and return the binary tree.
+>
 >  
 > Example 1:
-> 
+>
 > Input: inorder = [9,3,15,20,7], postorder = [9,15,7,20,3]
 > Output: [3,9,20,null,null,15,7]
-> 
+>
 > Example 2:
 > Input: inorder = [-1], postorder = [-1]
 > Output: [-1]For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 9 3 15 20 7
 > 9 15 7 20 3
 > [3, 9, 20, null, null, 15, 7]
-> 
-> 
+>
 > -1
 > -1
 > [-1]
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -457,8 +437,8 @@ public class InorderIterative {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -506,16 +486,16 @@ public class ConstructFromInorderPostorder {
 
         return root;
     }
-       
+
 
     // Level-order output in LeetCode format
     public static List<String> levelOrder(TreeNode root) {
     List<String> result = new ArrayList<>();
     if (root == null) return result;
-    
+
     Queue<TreeNode> queue = new LinkedList<>();
     queue.offer(root);
-    
+
     while (!queue.isEmpty()) {
         TreeNode curr = queue.poll();
         if (curr != null) {
@@ -551,10 +531,10 @@ public class ConstructFromInorderPostorder {
         Scanner sc = new Scanner(System.in);
         ConstructFromInorderPostorder solution = new ConstructFromInorderPostorder();
 
-       
+
         int[] inorder = parseInput(sc.nextLine());
 
-        
+
         int[] postorder = parseInput(sc.nextLine());
 
         TreeNode root = solution.buildTree(inorder, postorder);
@@ -567,14 +547,16 @@ public class ConstructFromInorderPostorder {
 
 ---
 
-## 
-- **Section**: M10T02- Binary Search Tree (Insertion, Deletion, Searching)
+##
+
+- **Section**: M10T02- Homework coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22453)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=288419&cmid=22453&showall=1)
 
 ### Question 1
 
 **Question Text:**
+
 > Given a list of integers, build a Binary Search Tree (BST) and print its height.
 > Height of a tree is defined as the number of edges in the longest path from the root to a leaf.
 > A tree with a single node has height 0.
@@ -583,19 +565,14 @@ public class ConstructFromInorderPostorder {
 > Second line contains N space-separated integers.
 > Output Format:
 > Print the height of the BST.For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 5
 > 10 5 1 7 15
 > 2
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -605,8 +582,8 @@ public class ConstructFromInorderPostorder {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -635,7 +612,7 @@ public class Main {
 
         int leftHeight = height(root.left);
         int rightHeight = height(root.right);
-    
+
         return Math.max(leftHeight, rightHeight) + 1;
     }
 
@@ -654,6 +631,7 @@ public class Main {
 ### Question 2
 
 **Question Text:**
+
 > You are given a list of integers to create a Binary Search Tree. Then, you are given a value X. Your task is to search whether X exists in the BST.
 > Input Format:
 > First line contains an integer N – number of elements to insert in BST.
@@ -662,20 +640,15 @@ public class Main {
 > Output Format:
 > Print "Found" if the value is in the BST.
 > Print "Not Found" otherwise.For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 6
 > 10 5 1 7 15 12
 > 7
 > Found
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -685,8 +658,8 @@ public class Main {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -747,6 +720,7 @@ public class Main {
 ### Question 3
 
 **Question Text:**
+
 > Given a Binary Search Tree created from a list of integers and a value X, your task is to delete X from the BST (if it exists), and print the inorder traversal of the updated tree.
 > Input Format:
 > First line contains an integer N – number of elements to insert in BST.
@@ -754,20 +728,15 @@ public class Main {
 > Third line contains one integer X – the node to delete.
 > Output Format:
 > Print the inorder traversal of the BST after deletion (space-separated integers).For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 6
 > 10 5 15 3 7 12
 > 5
 > 3 7 10 12 15
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -777,8 +746,8 @@ public class Main {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -806,10 +775,10 @@ public class Main {
 
         if (key < root.data) {
             root.left = delete(root.left, key);
-        } 
+        }
         else if (key > root.data) {
             root.right = delete(root.right, key);
-        } 
+        }
         else {
             // Case 1 & 2: node with 0 or 1 child
             if (root.left == null) return root.right;
@@ -855,14 +824,16 @@ public class Main {
 
 ---
 
-## 
-- **Section**: M10T03- Graph data structure, terminologies ,types of graphs, creation and represention of graphs
+##
+
+- **Section**: M10T03- Homework coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22454)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=288428&cmid=22454&showall=1)
 
 ### Question 1
 
 **Question Text:**
+
 > Given an undirected graph and a starting vertex, perform Depth-First Search (DFS) traversal and print the order in which nodes are visited.
 > Input Format:
 > First line: Two integers V (number of vertices) and E (number of edges)
@@ -870,13 +841,10 @@ public class Main {
 > Last line: One integer start – the starting vertex
 > Output Format:
 > Print the DFS traversal order, space-separated.For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 4 4
 > 0 1
 > 0 2
@@ -884,9 +852,7 @@ public class Main {
 > 2 3
 > 0
 > 0 1 2 3
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -896,8 +862,8 @@ public class Main {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -960,19 +926,17 @@ public class Main {
 ### Question 2
 
 **Question Text:**
+
 > Write a program to represent an undirected graph using an adjacency list. After building the graph, display each vertex followed by its list of adjacent vertices.
 > Input Format:
 > First line: Two integers V (number of vertices), E (number of edges)
 > Next E lines: Two integers u and v representing an undirected edge between vertex u and v
 > Output Format:
 > For each vertex from 0 to V-1, print the vertex number followed by -> and all its adjacent vertices (in order of insertion), space-separated.For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 4 3
 > 0 1
 > 1 2
@@ -981,9 +945,7 @@ public class Main {
 > 1 -> 0 2
 > 2 -> 1 3
 > 3 -> 2
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -993,8 +955,8 @@ public class Main {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -1052,28 +1014,24 @@ public class prog {
 ### Question 3
 
 **Question Text:**
+
 > Write a program to represent a directed graph using an adjacency matrix. Then display the matrix.
 > Input Format:
 > First line: Two integers V (number of vertices), E (number of edges)
 > Next E lines: Two integers u and v representing a directed edge from u to v
 > Output Format:
 > Print the adjacency matrix of the graph. Each row should contain V space-separated integers (0 or 1).For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 3 2
 > 0 1
 > 1 2
 > 0 1 0
 > 0 0 1
 > 0 0 0
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -1083,8 +1041,8 @@ public class prog {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -1131,6 +1089,7 @@ public class Main {
 ### Question 4
 
 **Question Text:**
+
 > Given an undirected graph and a starting vertex, perform Breadth-First Search (BFS) traversal and print the order in which nodes are visited.
 > Input Format:
 > First line: Two integers V (number of vertices) and E (number of edges)
@@ -1142,12 +1101,12 @@ public class Main {
 **Test Cases / Results:**
 | Input | Expected | Got |
 | --- | --- | --- |
-|  | 4 4<br>0 1<br>0 2<br>1 2<br>2 3<br>0 | 0 1 2 3 | 0 1 2 3 |  |
+| | 4 4<br>0 1<br>0 2<br>1 2<br>2 3<br>0 | 0 1 2 3 | 0 1 2 3 | |
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -1210,14 +1169,16 @@ public class Main {
 
 ---
 
-## 
-- **Section**: M10T04 - Graph traversals- Breadth First Search and Depth First Search.
+##
+
+- **Section**: M10T04- Homework coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22455)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=288439&cmid=22455&showall=1)
 
 ### Question 1
 
 **Question Text:**
+
 > A firefighter wants to determine the shortest escape path from a burning room in a building represented as a 2D grid. Each cell in the grid can either be:
 > 'S' for starting point (firefighter location),
 > 'E' for an emergency exit,
@@ -1227,24 +1188,20 @@ public class Main {
 > Input Format:First line: Two integers R and C (number of rows and columns in the grid)
 > Next R lines: Each line contains C characters (space-separated), representing the grid
 > Output Format:A single integer representing the minimum number of steps from 'S' to the nearest 'E'. If unreachable, print -1.For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 5 6
 > S . . . # .
+>
 > # # . # # .
+>
 > . . . . . .
 > . # # # . #
 > . . . E . E
 > 9
-> 
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -1254,8 +1211,8 @@ public class Main {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -1334,6 +1291,7 @@ public class FireEscapePlan {
 ### Question 2
 
 **Question Text:**
+
 > In a city experiencing a natural disaster, an emergency rescue team needs to reach the affected zones. The city is divided into regions, and some roads between them are blocked. Each region is represented as a node, and roads as undirected edges. The rescue team starts from a specific region and must reach the nearest affected region as quickly as possible. Use BFS to determine the shortest number of roads the rescue team must traverse to reach an affected area.
 > Input Format:First line: N (Number of regions or nodes), E (Number of roads or edges)
 > Next E lines: Two integers u and v, indicating a bidirectional road between region u and region v
@@ -1341,13 +1299,10 @@ public class FireEscapePlan {
 > Next line: K (Number of affected regions)
 > Next line: K space-separated integers indicating the affected region numbers.
 > Output Format:A single integer indicating the minimum number of roads needed to reach the nearest affected region. If unreachable, print -1.For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 5 4
 > 0 1
 > 1 2
@@ -1357,9 +1312,7 @@ public class FireEscapePlan {
 > 2
 > 3 4
 > 3
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -1369,8 +1322,8 @@ public class FireEscapePlan {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -1446,18 +1399,16 @@ public class EmergencyRescueBFS {
 ### Question 3
 
 **Question Text:**
+
 > A traveler is exploring an archipelago of islands connected by bridges. Some islands form isolated clusters, and the traveler wants to know how many disconnected island groups exist (i.e., how many distinct island clusters are there?). Each island is a node, and each bridge is an undirected edge. Use DFS to determine the number of such clusters.
 > Input Format:First line: Two integers N (Number of islands) and E (Number of bridges)
 > Next E lines: Each line contains two integers u and v indicating a bridge between island u and v.
 > Output Format:A single integer representing the number of disconnected island clusters.
 >  For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 7 5
 > 0 1
 > 1 2
@@ -1465,9 +1416,7 @@ public class EmergencyRescueBFS {
 > 5 6
 > 0 2
 > 3
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -1477,8 +1426,8 @@ public class EmergencyRescueBFS {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -1538,14 +1487,16 @@ public class IslandClustersDFS {
 
 ---
 
-## 
-- **Section**: M10T05 -Application of graphs - Dijkstra's Shortest Path
+##
+
+- **Section**: M10T05- Homework coding SEB
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22456)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=288459&cmid=22456&showall=1)
 
 ### Question 1
 
 **Question Text:**
+
 > A parcel delivery company operates in a large city where some roads are one-way due to traffic regulations. Each road has a travel time. The company needs a system that helps delivery personnel determine the shortest delivery time from the main sorting center to a destination hub in the city.
 > Design a program that takes the city road map (as a directed graph), the main hub as the source, and a delivery location as the destination, and outputs the minimum time to complete the delivery.
 > Input Format:First line: N M — number of city hubs and number of one-way roads
@@ -1554,13 +1505,10 @@ public class IslandClustersDFS {
 > Output Format:Minimum delivery time from S to D
 > If no path exists, print -1
 >  For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 6 7
 > 0 1 3
 > 0 2 5
@@ -1571,10 +1519,7 @@ public class IslandClustersDFS {
 > 1 5 10
 > 0 5
 > 10
-> 
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -1584,8 +1529,8 @@ public class IslandClustersDFS {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -1663,6 +1608,7 @@ public class ParcelDeliverySystem {
 ### Question 2
 
 **Question Text:**
+
 > You are building a flight itinerary system. Airports are connected by one-way flights. Each flight takes a certain amount of time. You are given the list of available flights, their durations, and the source and destination airports.
 > Your task is to compute the minimum time it takes to reach the destination airport from the source using available flights.
 > Input Format:First line: N M — number of airports and number of available flights
@@ -1675,15 +1621,15 @@ public class ParcelDeliverySystem {
 **Test Cases / Results:**
 | Input | Expected | Got |
 | --- | --- | --- |
-|  | 5 6<br>0 1 1<br>1 2 2<br>0 2 4<br>2 3 3<br>1 3 5<br>3 4 2<br>0 4 | 8 | 8 |  |
-|  | 3 1<br>0 1 1<br>0 2 | -1 | -1 |  |
-|  | 6 7<br>0 1 4<br>0 2 3<br>2 3 1<br>3 4 2<br>1 4 10<br>4 5 2<br>1 5 6<br>0 5 | 8 | 8 |  |
-|  | 4 4<br>0 1 2<br>1 2 2<br>2 3 2<br>3 1 1<br>0 3 | 6 | 6 |  |
+| | 5 6<br>0 1 1<br>1 2 2<br>0 2 4<br>2 3 3<br>1 3 5<br>3 4 2<br>0 4 | 8 | 8 | |
+| | 3 1<br>0 1 1<br>0 2 | -1 | -1 | |
+| | 6 7<br>0 1 4<br>0 2 3<br>2 3 1<br>3 4 2<br>1 4 10<br>4 5 2<br>1 5 6<br>0 5 | 8 | 8 | |
+| | 4 4<br>0 1 2<br>1 2 2<br>2 3 2<br>3 1 1<br>0 3 | 6 | 6 | |
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -1755,49 +1701,41 @@ public class FlightConnectionPlanner {
 
 ---
 
-## 
-- **Section**: M10T06 - Practical Examinations
+##
+
+- **Section**: Model lab Practical Examinations
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22467)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=414395&cmid=22467&showall=1)
 
 ### Question 1
 
 **Question Text:**
+
 > Write a Java program to insert a node at the beginning of a singly linked list.
 > Input Format
-> 
-> 
+>
 > First line: integer n — number of nodes in the linked list
-> 
-> 
+>
 > Next n integers: values of the linked list nodes
-> 
-> 
+>
 > Next line: integer value — value to insert at the beginning
-> 
-> 
+>
 > Output Format
-> 
-> 
+>
 > The updated linked list printed as space-separated values.
-> 
+>
 > For example:
-> 
-> 
+>
 > Test
 > Input
 > Result
-> 
-> 
-> 
+>
 > 1
 > 4
 > 10 20 30 40
 > 5
 > 5 10 20 30 40
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -1807,14 +1745,14 @@ public class FlightConnectionPlanner {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.Scanner;
 
 public class InsertAtBeginning {
     public static ListNode insertAtBeginning(ListNode head, int value) {
-       
+
         ListNode newNode = new ListNode(value);
         newNode.next = head;
         return newNode;
@@ -1822,7 +1760,7 @@ public class InsertAtBeginning {
 
     public static void printList(ListNode head) {
         ListNode current = head;
-        
+
         while (current != null) {
             System.out.print(current.data + " ");
             current = current.next;
@@ -1865,54 +1803,41 @@ class ListNode {
 ### Question 2
 
 **Question Text:**
+
 > Largest Rectangle in Histogram
 > You're given an array of integers where each element represents the height of a bar in a histogram, and each bar has a width of 1.
 > Your task is to find the area of the largest rectangle that can be formed by one or more contiguous bars in the histogram.
 > For example, consider this histogram:
-> 
+>
 > Input: heights = [2, 1, 5, 6, 2, 3]
-> 
-> 
+>
 > Visualizing the histogram:
-> 
-> Index:    0  1  2  3  4  5
-> Heights: [2, 1, 5, 6, 2, 3] 
-> 
-> 
-> 
+>
+> Index: 0 1 2 3 4 5
+> Heights: [2, 1, 5, 6, 2, 3]
+>
 > One of the largest rectangles can be formed between index 2 to 3 (heights[2] = 5, heights[3] = 6) → Area = min(5,6) × 2 = 10.
-> 
-> 
+>
 > Another option is index 1 to 4 (heights[1] = 1) → Area = 1 × 4 = 4.
-> 
-> 
+>
 > The maximum rectangle area in this histogram is 10.
 > Constraints
-> 
-> 
+>
 > Each bar has width = 1.
-> 
-> 
+>
 > Heights array contains non-negative integers.
-> 
-> 
+>
 > You must consider all possible rectangles and return the area of the largest one.
-> 
+>
 > For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 6
 > 2 1 5 6 2 3
 > 10
-> 
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -1920,8 +1845,8 @@ class ListNode {
 | --- | --- |
 | 6<br>2 1 5 6 2 3 | 10 |
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -1950,63 +1875,48 @@ public class LargestRectangleHistogram {
 
 ---
 
-## 
-- **Section**: M10T07 - Practical Examinations
+##
+
+- **Section**: End Semester Practical Examinations
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=22483)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=452083&cmid=22483&showall=1)
 
 ### Question 1
 
 **Question Text:**
+
 > Write a Java program that:
-> 
-> 
+>
 > Reads n integers from user input into an ArrayList<Integer>.
-> 
-> 
+>
 > Reads m key-value pairs from user input into a HashMap<String, String>.
-> 
-> 
+>
 > Converts both the ArrayList and HashMap into thread-safe versions using Collections.synchronizedList and Collections.synchronizedMap.
-> 
-> 
+>
 > Prints the synchronized collections.
-> 
-> 
-> 
+>
 > Input Format
-> 
-> 
+>
 > First line: integer n — number of elements in the list
-> 
-> 
+>
 > Next line: n space-separated integers (list elements)
-> 
-> 
+>
 > Next line: integer m — number of key-value pairs in the map
-> 
-> 
+>
 > Next m lines: each line contains key value
-> 
-> 
-> 
+>
 > Output Format
-> 
-> 
+>
 > Prints the synchronized list
-> 
-> 
+>
 > Prints the synchronized map
-> 
+>
 > For example:
-> 
-> 
+>
 > Test
 > Input
 > Result
-> 
-> 
-> 
+>
 > 1
 > 3
 > 5 15 25
@@ -2015,9 +1925,7 @@ public class LargestRectangleHistogram {
 > k2 cat
 > Synchronized List: [5, 15, 25]
 > Synchronized Map: {k1=dog, k2=cat}
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -2027,8 +1935,8 @@ public class LargestRectangleHistogram {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.*;
 
@@ -2053,7 +1961,7 @@ public class Main {
         System.out.println("Synchronized List: " + synchrList);
         System.out.println("Synchronized Map: " + synchrmap);
 
-        
+
     }
 }
 ```
@@ -2061,24 +1969,19 @@ public class Main {
 ### Question 2
 
 **Question Text:**
+
 > Sort the elements of a stack in descending order.
 > Write a Java program to sort the elements of the stack in descending order.
 > Sample:
 > Input: 1 2 3 4 5
 > Output: 5 4 3 2 1For example:
-> 
-> 
+>
 > Input
 > Result
-> 
-> 
-> 
+>
 > 9 1 8 2 7 3 6 4 5
 > 9 8 7 6 5 4 3 2 1
-> 
-> 
-> 
-> 
+>
 > Answer:(penalty regime: 0 %)
 
 **Test Cases / Results:**
@@ -2088,8 +1991,8 @@ public class Main {
 
 **Status**: Passed all tests! ✅
 
-
 **Solution Code (java):**
+
 ```java
 import java.util.Scanner;
 import java.util.Arrays;
@@ -2193,4 +2096,3 @@ public class Stack {
 ```
 
 ---
-
