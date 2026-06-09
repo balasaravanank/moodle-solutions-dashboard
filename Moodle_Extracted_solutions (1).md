@@ -6403,7 +6403,7 @@ public class IntersectionSortedArrays {
 ---
 
 ## 
-- **Section**: M08T01 - Live Coding
+- **Section**: M08T02 - Live Coding
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=21287)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=305499&cmid=21287&showall=1)
 
@@ -6915,7 +6915,7 @@ public class RotateArrayListExample {
 ---
 
 ## 
-- **Section**: M08T01 - In Class Coding
+- **Section**: M08T03 - In Class Coding
 - **Quiz Page**: [Link](https://training2.saveetha.in/mod/quiz/view.php?id=21295)
 - **Attempt Review**: [Review Link](https://training2.saveetha.in/mod/quiz/review.php?attempt=291494&cmid=21295&showall=1)
 
