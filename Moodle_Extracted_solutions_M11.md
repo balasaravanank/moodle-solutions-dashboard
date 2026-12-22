@@ -1,10 +1,11 @@
 # Java M11 - Coding Solutions
 
 Generated on: 11/13/2026, 10:21:42 AM
-Total Quizzes Scraped: 20
+Total Quizzes Scraped: 21
 
 ## Table of Contents
 
+- [](#)
 - [](#)
 - [](#)
 - [](#)
@@ -4630,3 +4631,96 @@ public class KaratsubaMultiply {
 
 ---
 
+## 
+
+- **Section**: MODULE 11 ASSESSMENT EXAM - SEB CONFIG
+
+### Question 1
+
+**Question Text:**
+
+> Given a list of non-negative integers nums, arrange them such that they form the largest number and return it.
+>
+> Since the result may be very large, so you need to return a string instead of an integer.
+>
+> Example:
+>
+> Enter number of elements: 5
+> Enter the elements:
+> 3 30 34 5 9
+> Largest Number: 9534330
+>
+> Constraints:
+>
+> - 1 <= nums.length <= 100
+> - 0 <= nums[i] <= 109
+>
+> For example:
+>
+> Test
+>
+> Input
+>
+> Result
+>
+> 1
+>
+> 5
+> 3 30 34 5 9
+>
+> 9534330
+>
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Test | Input | Result |
+| --- | --- | --- |
+| 1 | 5<br>3 30 34 5 9 | 9534330 |
+
+**Status**: Incorrect (Marks for this submission: 0.00/20.00)
+
+**Solution Code (java):**
+
+```java
+import java.util.*;
+public class Solution {
+    public String largestNumber(int[] nums) {
+        //Type your code here
+        String[] maxResult = new String[nums.length];
+        permute(nums, 0, maxResult);
+        return maxResult.toString();
+    }
+    private void permute(List<String> arr, int index, String[] maxResult) {
+        if (index == arr.size()) {
+            StringBuilder sb = new StringBuilder();
+            for (String s : arr) {
+                sb.append(s);
+            }
+            String candidate = sb.toString();
+            if (candidate.compareTo(maxResult[0]) > 0) {
+                maxResult[0] = candidate;
+            }
+            return;
+        }
+        for (int i = index; i < arr.size(); i++) {
+            Collections.swap(arr, index, i);
+            permute(arr, index + 1, maxResult);
+            Collections.swap(arr, index, i);
+        }
+    }
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        int n = scanner.nextInt();
+        int[] nums = new int[n];
+        for (int i = 0; i < n; i++) {
+            nums[i] = scanner.nextInt();
+        }
+        Solution sol = new Solution();
+        String result = sol.largestNumber(nums);
+        System.out.println(result);
+        scanner.close();
+    }
+}
+```
+
+---

@@ -1,10 +1,16 @@
 # Java M14 - Coding Solutions
 
 Generated on: 11/13/2026, 10:23:02 AM
-Total Quizzes Scraped: 9
+Total Quizzes Scraped: 15
 
 ## Table of Contents
 
+- [](#)
+- [](#)
+- [](#)
+- [](#)
+- [](#)
+- [](#)
 - [](#)
 - [](#)
 - [](#)
@@ -1448,3 +1454,643 @@ public static void main(String[] args) {
 - M14T05-Dynamic Programming - Longest Increasing Subsequence, Edit Distance -SEB CONFIG (`24393`): no_attempts_or_seb_locked
 - M14T05-Dynamic Programming - Longest Increasing Subsequence, Edit Distance -MCQ SEB CONFIG (`24392`): no_attempts_or_seb_locked
 
+---
+
+## 
+
+- **Section**: MODULE 14 ASSESSMENT EXAM SEB CONFIG
+
+### Question 1
+
+**Question Text:**
+
+> 3579. You are given two strings, word1 and word2, of equal length. You need to transform word1 into word2.
+>
+> For this, divide word1 into one or more contiguous substrings. For each substring substr you can perform the following operations:
+>
+> 1. Replace: Replace the character at any one index of substr with another lowercase English letter.
+>
+> 2. Swap: Swap any two characters in substr.
+>
+> 3. Reverse Substring: Reverse substr.
+>
+> Each of these counts as one operation and each character of each substring can be used in each type of operation at most once (i.e. no single index may be involved in more than one replace, one swap, or one reverse).
+>
+> Return the minimum number of operations required to transform word1 into word2.
+>
+> Example 1:
+>
+> Input: word1 = "abcdf", word2 = "dacbe"
+>
+> Output: 4
+>
+> Explanation:
+>
+> Divide word1 into "ab", "c", and "df". The operations are:
+>
+> - For the substring "ab",
+>     - Perform operation of type 3 on "ab" -> "ba".
+>     - Perform operation of type 1 on "ba" -> "da".
+> - For the substring "c" do no operations.
+> - For the substring "df",
+>     - Perform operation of type 1 on "df" -> "bf".
+>     - Perform operation of type 1 on "bf" -> "be".
+>
+> Example 2:
+>
+> Input: word1 = "abceded", word2 = "baecfef"
+>
+> Output: 4
+>
+> Explanation:
+>
+> Divide word1 into "ab", "ce", and "ded". The operations are:
+>
+> - For the substring "ab",
+>     - Perform operation of type 2 on "ab" -> "ba".
+> - For the substring "ce",
+>     - Perform operation of type 2 on "ce" -> "ec".
+> - For the substring "ded",
+>     - Perform operation of type 1 on "ded" -> "fed".
+>     - Perform operation of type 1 on "fed" -> "fef".
+>
+> Example 3:
+>
+> Input: word1 = "abcdef", word2 = "fedabc"
+>
+> Output: 2
+>
+> Explanation:
+>
+> Divide word1 into "abcdef". The operations are:
+>
+> - For the substring "abcdef",
+>     - Perform operation of type 3 on "abcdef" -> "fedcba".
+>     - Perform operation of type 2 on "fedcba" -> "fedabc".
+>
+> Constraints:
+>
+> - 1 <= word1.length == word2.length <= 100
+> - word1 and word2 consist only of lowercase English letters.
+>
+> For example:
+>
+> Input
+>
+> Result
+>
+> abcdf
+> dacbe
+>
+> Minimum number of operations required: 4
+>
+> abceded
+> baecfef
+>
+> Minimum number of operations required: 4
+>
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Input | Result |
+| --- | --- |
+| abcdf<br>dacbe | Minimum number of operations required: 4 |
+| abceded<br>baecfef | Minimum number of operations required: 4 |
+
+**Status**: Passed all tests! ✅
+
+**Solution Code (java):**
+
+```java
+import java.util.*;
+public class MinimumOperationsToTransform {
+    public static int minOperations(String word1, String word2) {
+        int n = word1.length();
+        int[] dp = new int[n + 1];
+        Arrays.fill(dp, Integer.MAX_VALUE);
+        dp[0] = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = i; j < n; j++) {
+                int m = j - i + 1;
+                int[] count = new int[26];
+                int mismatches = 0;
+                for (int k = i; k <= j; k++) {
+                    count[word1.charAt(k) - 'a']++;
+                }
+                int direct = 0;
+                for (int k = i; k <= j; k++) {
+                    if (word1.charAt(k) != word2.charAt(k)) {
+                        direct++;
+                    }
+                }
+                int[] pair = new int[676];
+                for (int k = i; k <= j; k++) {
+                    char a = word1.charAt(k);
+                    char b = word2.charAt(k);
+                    if (a != b) {
+                        pair[(a - 'a') * 26 + (b - 'a')]++;
+                    }
+                }
+                int swaps = 0;
+                for (int a = 0; a < 26; a++) {
+                    for (int b = a + 1; b < 26; b++) {
+                        swaps += Math.min(
+                            pair[a * 26 + b],
+                            pair[b * 26 + a]
+                        );
+                    }
+                }
+                int cost = direct - swaps;
+                String reversed = new StringBuilder(
+                    word1.substring(i, j + 1)
+                ).reverse().toString();
+                int reverseMismatch = 0;
+                for (int k = 0; k < m; k++) {
+                    if (reversed.charAt(k) != word2.charAt(i + k)) {
+                        reverseMismatch++;
+                    }
+                }
+                int reverseCost = 1 + reverseMismatch;
+                dp[j + 1] = Math.min( dp[j + 1], dp[i] + Math.min(cost, reverseCost) );
+            }
+        }
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        String word1 = scanner.nextLine();
+        String word2 = scanner.nextLine();
+        if (word1.length() != word2.length()) {
+            System.out.println("Words must be of equal length.");
+            return;
+        }
+        System.out.println( "Minimum number of operations required: " + minOperations(word1, word2) );
+        scanner.close();
+    }
+}
+```
+
+---
+
+## 
+
+- **Section**: M14T01 - Homework Coding questions SEB CONFIG
+
+### Question 1
+
+**Question Text:**
+
+> You are analyzing losses in a trading system over n days. You're given an array representing net gains/losses each day. Your task is to find the minimum sum of any contiguous subarray — i.e., the worst period of continuous losses.
+>
+> This is similar to Kadane’s Algorithm, but in reverse — instead of maximum profit, you now want maximum loss.
+>
+> Input Format:
+> First line: Integer n — number of days
+>
+> Second line: n space-separated integers — daily net gain/loss values
+>
+> Output Format:
+> A single integer representing the minimum contiguous subarray sum
+>
+> Constraints:
+> 1 <= n <= 10^6
+>
+> -10^4 <= arr[i] <= 10^4
+>
+> For example:
+>
+> Input
+>
+> Result
+>
+> 6
+> 3 -4 2 -3 -1 7
+>
+> -6
+>
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Input | Result |
+| --- | --- |
+| 6<br>3 -4 2 -3 -1 7 | -6 |
+
+**Status**: Passed all tests! ✅
+
+**Solution Code (java):**
+
+```java
+import java.util.*;
+public class WorstLossPeriod {
+    public static int minSubarraySum(int[] arr) {
+        //Type your code
+        int minS = arr[0];
+        int currentSum = arr[0];
+        for (int i = 1; i< arr.length; i++) {
+            currentSum = Math.min(arr[i], currentSum + arr[i]);
+            minS = Math.min(minS, currentSum);
+        }
+        return minS;
+    }
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+        for(int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+        System.out.println(minSubarraySum(arr));
+    }
+}
+```
+
+---
+
+## 
+
+- **Section**: M14T02 - Coding - Frog Jump, House Robber SEB CONFIG
+
+### Question 1
+
+**Question Text:**
+
+> Check If Frog Can Reach Last Stone
+>
+> Problem Statement:
+>
+> A frog starts at the first stone (index 0) and wants to reach the last stone. Each stone has a number that represents the maximum jump length the frog can make from that stone.
+>
+> Determine whether the frog can reach the last stone from the first one.
+>
+>  Input Format:
+>
+> - First line: an integer n — the number of stones.
+> - Second line: n space-separated integers — arr[i] is the maximum jump length from stone i.
+>
+>  Output Format:
+>
+> - Print "YES" if the frog can reach the last stone. Otherwise, print "NO".
+>
+> For example:
+>
+> Input
+>
+> Result
+>
+> 5
+> 2 3 1 1 4
+>
+> YES
+>
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Input | Result |
+| --- | --- |
+| 5<br>2 3 1 1 4 | YES |
+
+**Status**: Passed all tests! ✅
+
+**Solution Code (java):**
+
+```java
+import java.util.Scanner;
+public class FrogCanReachLastStone {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+        System.out.println(canReachLastStone(arr) ? "YES" : "NO");
+    }
+    public static boolean canReachLastStone(int[] arr) {
+        int maxReach = 0;
+        for (int i = 0; i < arr.length; i++) {
+            if (i > maxReach) {
+                return false;
+            }
+            maxReach = Math.max(maxReach, i + arr[i]);
+            if (maxReach >= arr.length - 1) {
+                return true;
+            }
+        }
+        return true;
+    }
+}
+```
+
+---
+
+## 
+
+- **Section**: M14T03- Dynamic Programming - Coin Change, Minimum Cost Home Work SEB CONFIG
+
+### Question 1
+
+**Question Text:**
+
+> Combination Sum IV
+>
+> Given an array of distinct integers nums and a target integer target, return the number of possible combinations that add up to target.
+>
+> The test cases are generated so that the answer can fit in a 32-bit integer.
+>
+> Example 1:
+>
+> Input: nums = [1,2,3], target = 4
+> Output: 7
+> Explanation:
+> The possible combination ways are:
+> (1, 1, 1, 1)
+> (1, 1, 2)
+> (1, 2, 1)
+> (1, 3)
+> (2, 1, 1)
+> (2, 2)
+> (3, 1)
+> Note that different sequences are counted as different combinations.
+>
+> Constraints:
+>
+> - 1 <= nums.length <= 200
+> - 1 <= nums[i] <= 1000
+> - All the elements of nums are unique.
+> - 1 <= target <= 1000
+>
+> For example:
+>
+> Input
+>
+> Result
+>
+> [1,2,3]
+> 4
+>
+> 7
+>
+> [9]
+> 3
+>
+> 0
+>
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Input | Result |
+| --- | --- |
+| [1,2,3]<br>4 | 7 |
+| [9]<br>3 | 0 |
+
+**Status**: Passed all tests! ✅
+
+**Solution Code (java):**
+
+```java
+import java.util.*;
+public class Solution {
+    private HashMap<Integer, Integer> memo;
+    public int combinationSum4(int[] nums, int target) {
+        memo = new HashMap<>();
+        return combs(nums, target);
+    }
+    private int combs(int[] nums, int remain) {
+        if (remain == 0)
+        return 1;
+        if (remain < 0)
+        return 0;
+        if (memo.containsKey(remain))
+        return memo.get(remain);
+        int count = 0;
+        for (int num : nums) {
+            count += combs(nums, remain - num);
+        }
+        memo.put(remain, count);
+        return count;
+    }
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Solution sol = new Solution();
+        String numsLine = scanner.nextLine();
+        String targetLine = scanner.nextLine();
+        numsLine = numsLine.replaceAll("[^0-9,]", "");
+        String[] numStrs = numsLine.split(",");
+        int[] nums = new int[numStrs.length];
+        for (int i = 0; i < numStrs.length; i++) {
+            nums[i] = Integer.parseInt(numStrs[i]);
+        }
+        int target = Integer.parseInt(targetLine.replaceAll("[^0-9]", ""));
+        int result = sol.combinationSum4(nums, target);
+        System.out.println(result);
+        scanner.close();
+    }
+}
+```
+
+---
+
+## 
+
+- **Section**: M14T04-Dynamic Programming - Longest Common Subsequence, Longest Palindromic SubSequence Home Work SEB CONFIG
+
+### Question 1
+
+**Question Text:**
+
+> Uncrossed Lines
+>
+> You are given two integer arrays nums1 and nums2. We write the integers of nums1 and nums2 (in the order they are given) on two separate horizontal lines.
+>
+> We may draw connecting lines: a straight line connecting two numbers nums1[i] and nums2[j] such that:
+>
+> - nums1[i] == nums2[j], and
+> - the line we draw does not intersect any other connecting (non-horizontal) line.
+>
+> Note that a connecting line cannot intersect even at the endpoints (i.e., each number can only belong to one connecting line).
+>
+> Return the maximum number of connecting lines we can draw in this way.
+>
+> Input: nums1 = [1,4,2], nums2 = [1,2,4]
+> Output: 2
+> Explanation: We can draw 2 uncrossed lines as in the diagram.
+> We cannot draw 3 uncrossed lines, because the line from nums1[1] = 4 to nums2[2] = 4
+> will intersect the line from nums1[2]=2 to nums2[1]=2.
+>
+> For example:
+>
+> Input
+>
+> Result
+>
+> [1,4,2]
+> [1,2,4]
+>
+> Maximum number of uncrossed lines: 2
+>
+> [2,5,1,2,5]
+> [10,5,2,1,5,2]
+>
+> Maximum number of uncrossed lines: 3
+>
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Input | Result |
+| --- | --- |
+| [1,4,2]<br>[1,2,4] | Maximum number of uncrossed lines: 2 |
+| [2,5,1,2,5]<br>[10,5,2,1,5,2] | Maximum number of uncrossed lines: 3 |
+
+**Status**: Passed all tests! ✅
+
+**Solution Code (java):**
+
+```java
+import java.util.*;
+public class Solution {
+    public int maxUncrossedLines(int[] nums1, int[] nums2) {
+        int m = nums1.length;
+        int n = nums2.length;
+        int[][] dp = new int[m + 1][n + 1];
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (nums1[i - 1] == nums2[j - 1])
+                dp[i][j] = 1 + dp[i - 1][j - 1];
+                else
+                dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+        return dp[m][n];
+    }
+    private static int[] parseArrayInput(String input) {
+        input = input.trim().replaceAll("\\[|\\]", "");
+        if (input.isEmpty()) return new int[0];
+        String[] parts = input.split(",");
+        int[] result = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            result[i] = Integer.parseInt(parts[i].trim());
+        }
+        return result;
+    }
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Solution sol = new Solution();
+        String line1 = scanner.nextLine();
+        int[] nums1 = parseArrayInput(line1);
+        String line2 = scanner.nextLine();
+        int[] nums2 = parseArrayInput(line2);
+        int result = sol.maxUncrossedLines(nums1, nums2);
+        System.out.println("Maximum number of uncrossed lines: " + result);
+        scanner.close();
+    }
+}
+```
+
+---
+
+## 
+
+- **Section**: M14T05-Dynamic Programming - Longest Increasing Subsequence, Edit Distance -SEB CONFIG
+
+### Question 1
+
+**Question Text:**
+
+> Given an integer array nums, return the number of longest increasing subsequences.
+>
+> Notice that the sequence has to be strictly increasing.
+>
+> Example 1:
+>
+> Input: nums = [1,3,5,4,7]
+> Output: 2
+> Explanation: The two longest increasing subsequences are [1, 3, 4, 7] and [1, 3, 5, 7].
+>
+> Example 2:
+>
+> Input: nums = [2,2,2,2,2]
+> Output: 5
+> Explanation: The length of the longest increasing subsequence is 1, and there are 5 increasing subsequences
+> of length 1, so output 5.
+>
+> Constraints:
+>
+> - 1 <= nums.length <= 2000
+> - -106 <= nums[i] <= 106
+> - The answer is guaranteed to fit inside a 32-bit integer.
+>
+> For example:
+>
+> Input
+>
+> Result
+>
+> 5
+> 1 3 5 4 7
+>
+> Number of longest increasing subsequences: 2
+>
+> 5
+> 2 2 2 2 2
+>
+> Number of longest increasing subsequences: 5
+>
+> Answer:(penalty regime: 0 %)
+
+**Test Cases / Results:**
+| Input | Result |
+| --- | --- |
+| 5<br>1 3 5 4 7 | Number of longest increasing subsequences: 2 |
+| 5<br>2 2 2 2 2 | Number of longest increasing subsequences: 5 |
+
+**Status**: Passed all tests! ✅
+
+**Solution Code (java):**
+
+```java
+import java.util.*;
+public class NumberOfLongestIncreasingSubsequences {
+    public static int findNumberOfLIS(int[] nums) {
+        int n = nums.length;
+        int[] dp = new int[n];
+        int[] count = new int[n];
+        Arrays.fill(dp, 1);
+        Arrays.fill(count, 1);
+        int maxLength = 1;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < i; j++) {
+                if (nums[i] > nums[j]) {
+                    if (dp[j] + 1 > dp[i]) {
+                        dp[i] = dp[j] + 1;
+                        count[i] = count[j];
+                    }
+                    else if (dp[j] + 1 == dp[i]) {
+                        count[i] += count[j];
+                    }
+                }
+            }
+            maxLength = Math.max(maxLength, dp[i]);
+        }
+        int result = 0;
+        for (int i = 0; i < n; i++) {
+            if (dp[i] == maxLength) {
+                result += count[i];
+            }
+        }
+        return result;
+    }
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        int n = scanner.nextInt();
+        int[] nums = new int[n];
+        for (int i = 0; i < n; i++) {
+            nums[i] = scanner.nextInt();
+        }
+        int result = findNumberOfLIS(nums);
+        System.out.println("Number of longest increasing subsequences: " + result);
+        scanner.close();
+    }
+}
+```
+
+---
