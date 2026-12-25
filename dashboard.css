@@ -731,7 +731,7 @@ body.sidebar-collapsed .sidebar-open {
 .playground-result {
   display: flex;
   flex-direction: column;
-  flex: 0 0 auto;
+  flex: 2 1 0%;
   gap: 8px;
   margin: 0;
   border: 0;
@@ -739,8 +739,9 @@ body.sidebar-collapsed .sidebar-open {
   border-radius: 0;
   padding: 10px 12px 12px;
   background: #0b0d16;
-  max-height: min(420px, 58vh);
-  overflow: hidden;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
   color: var(--text-main);
 }
 
@@ -835,10 +836,9 @@ body.sidebar-collapsed .sidebar-open {
 }
 
 .playground-io-input {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
-  max-height: 240px;
-  overflow: auto;
+  overflow: visible;
 }
 
 .playground-io-input pre {
@@ -1646,9 +1646,28 @@ pre[class*="language-"] {
   min-height: 0;
 }
 
+.code-container.is-editing:has(.playground-result:not([hidden])) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr);
+  overflow: hidden;
+}
+
+.code-container.is-editing:has(.playground-result:not([hidden]))
+  .code-header {
+  grid-row: 1;
+}
+
 .code-container.is-editing:has(.playground-result:not([hidden]))
   .playground-shell {
-  min-height: 140px;
+  grid-row: 2;
+  min-height: 0;
+  max-height: none;
+}
+
+.code-container.is-editing:has(.playground-result:not([hidden]))
+  .playground-result {
+  grid-row: 3;
+  min-height: 0;
 }
 
 .question-solution .code-container .playground-editor {
@@ -1684,6 +1703,7 @@ pre[class*="language-"] {
   }
 
   .question-solution .code-container {
+    height: calc(100vh - 96px);
     max-height: calc(100vh - 96px);
     min-height: calc(100vh - 140px);
     overflow: hidden;
@@ -1727,12 +1747,6 @@ pre[class*="language-"] {
     overflow: visible !important;
   }
 
-  .playground-result,
-  .playground-io-input {
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
   .playground-shell,
   .playground-editor {
     min-height: 220px;
@@ -1740,5 +1754,42 @@ pre[class*="language-"] {
 
   .playground-editor {
     overflow: hidden !important;
+  }
+
+  .question-solution
+    .code-container.is-editing:has(.playground-result:not([hidden])) {
+    height: 78vh !important;
+    max-height: 78vh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .question-solution
+    .code-container.is-editing:has(.playground-result:not([hidden]))
+    .playground-shell,
+  .question-solution
+    .code-container.is-editing:has(.playground-result:not([hidden]))
+    .playground-editor,
+  .question-solution
+    .code-container.is-editing:has(.playground-result:not([hidden]))
+    .playground-highlight {
+    min-height: 0 !important;
+    overflow: auto !important;
+  }
+
+  .question-solution
+    .code-container.is-editing:has(.playground-result:not([hidden]))
+    .playground-editor,
+  .question-solution
+    .code-container.is-editing:has(.playground-result:not([hidden]))
+    .playground-highlight {
+    overflow: hidden !important;
+  }
+
+  .question-solution
+    .code-container.is-editing:has(.playground-result:not([hidden]))
+    .playground-result {
+    max-height: none !important;
+    overflow: auto !important;
   }
 }
