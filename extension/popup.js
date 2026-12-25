@@ -368,7 +368,7 @@ function initEventListeners() {
     const md = txtRawMarkdown.value;
     navigator.clipboard.writeText(md).then(() => {
       const origText = btnCopyMarkdown.innerHTML;
-      btnCopyMarkdown.innerHTML = '<span class="icon">✓</span> Copied!';
+      btnCopyMarkdown.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Copied';
       btnCopyMarkdown.style.borderColor = 'var(--success-color)';
       setTimeout(() => {
         btnCopyMarkdown.innerHTML = origText;
@@ -469,7 +469,7 @@ function renderResults() {
       
       const right = document.createElement('div');
       right.className = 'preview-card-meta';
-      right.innerHTML = `<span>${quiz.quizTitle}</span><span class="badge">${lang}</span><span class="preview-card-arrow">▶</span>`;
+      right.innerHTML = `<span>${quiz.quizTitle}</span><span class="badge">${lang}</span><span class="preview-card-arrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span>`;
       
       header.appendChild(title);
       header.appendChild(right);

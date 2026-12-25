@@ -17,7 +17,6 @@ const linkQuizReview = document.getElementById("link-quiz-review");
 const questionsListContainer = document.getElementById(
   "questions-list-container",
 );
-const lblTotalCount = document.getElementById("lbl-total-count");
 const sidebarDrawer = document.getElementById("sidebar-drawer");
 const sidebarBackdrop = document.getElementById("sidebar-backdrop");
 const btnMobileMenu = document.getElementById("btn-mobile-menu");
@@ -39,7 +38,8 @@ let sidebarTreeReady = false;
 const btnCollapseAll = document.getElementById("btn-collapse-all");
 const btnExpandAll = document.getElementById("btn-expand-all");
 const btnCloseSidebar = document.getElementById("btn-close-sidebar");
-const btnOpenSidebar = document.getElementById("btn-open-sidebar");
+const btnMarkDone = document.getElementById("btn-mark-done");
+const LAST_QUIZ_KEY = "moodle_last_quiz_v1";
 const SIDEBAR_COLLAPSED_KEY = "moodle_sidebar_collapsed_v1";
 const mobileSidebarQuery = window.matchMedia("(max-width: 768px)");
 const AOA_HOMEWORK_TITLES = new Set([
@@ -137,14 +137,13 @@ function orderedPageIndexes(entries) {
 document.addEventListener("DOMContentLoaded", () => {
   const pageQuizzes = pageEntries();
   lblSidebarCourse.textContent = "Java Modules";
-  lblSidebarMeta.textContent = pageQuizzes.length + " Quizzes on this page";
-  lblTotalCount.textContent = "Quizzes on this page: " + pageQuizzes.length;
   lblMobileTotalCount.textContent = String(pageQuizzes.length);
 
   ensureSidebarTreeDefaults();
   renderSidebarMenu(pageQuizzes);
   restoreSidebarState();
   setupEventListeners();
+  renderProgress();
   openQuizFromUrl();
 });
 
@@ -157,6 +156,148 @@ function toggleCompletion(quizKey, isChecked) {
     completedQuizzes = completedQuizzes.filter((key) => key !== quizKey);
   }
   localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(completedQuizzes));
+  renderProgress();
+}
+
+function isDone(entry) {
+  return completedQuizzes.includes(quizKeyFor(entry));
+}
+
+function progressOf(entries) {
+  const done = entries.filter(isDone).length;
+  const percent = entries.length ? (done / entries.length) * 100 : 0;
+  return { done, total: entries.length, percent };
+}
+
+function barHtml(percent) {
+  return (
+    '<span class="bar" aria-hidden="true"><span style="width: ' +
+    percent +
+    '%"></span></span>'
+  );
+}
+
+function renderProgress() {
+  const all = progressOf(catalogEntries());
+  lblSidebarMeta.textContent = all.done + " of " + all.total + " quizzes done";
+  document.getElementById("bar-sidebar").style.width = all.percent + "%";
+  if (activeQuizIndex === null) {
+    renderHome();
+    return;
+  }
+  const done = isDone({
+    quiz: QUIZ_DATA[activeQuizIndex],
+    originalIndex: activeQuizIndex,
+  });
+  btnMarkDone.setAttribute("aria-pressed", done ? "true" : "false");
+  btnMarkDone.textContent = done ? "Done" : "Mark as done";
+}
+
+let homeRange = PAGE_MIN >= 11 ? "11" : "05";
+
+function renderHome() {
+  const entries = orderedPageIndexes(catalogEntries()).map((index) => ({
+    quiz: QUIZ_DATA[index],
+    originalIndex: index,
+  }));
+  const inModule = (number) =>
+    entries.filter((entry) => moduleNumber(entry.quiz) === number);
+  const nextIn = (list) => list.find((entry) => !isDone(entry)) || list[0];
+
+  const lastKey = localStorage.getItem(LAST_QUIZ_KEY);
+  const last = entries.find((entry) => quizKeyFor(entry) === lastKey);
+  // A finished quiz hands over to the next open one in the same module.
+  const current = last
+    ? isDone(last)
+      ? nextIn(inModule(moduleNumber(last.quiz)))
+      : last
+    : nextIn(pageEntries());
+  const currentModule = moduleNumber(current.quiz);
+
+  const rows = Object.keys(MODULE_TOPICS)
+    .map(Number)
+    .filter((number) => number >= 11 === (homeRange === "11"))
+    .map((number) => {
+      const list = inModule(number);
+      const progress = progressOf(list);
+      const questions = list.reduce((n, e) => n + e.quiz.questions.length, 0);
+      return (
+        '<button type="button" class="catalogue-row" data-open-quiz="' +
+        nextIn(list).originalIndex +
+        '"><svg class="topic-art" aria-hidden="true"><use href="assets/icons/topics.svg#module-' +
+        number +
+        '" /></svg><span class="catalogue-name">' +
+        escapeHtml(MODULE_TOPICS[number]) +
+        '</span><span class="catalogue-progress">' +
+        barHtml(progress.percent) +
+        "<span>" +
+        progress.done +
+        " of " +
+        progress.total +
+        '</span></span><span class="catalogue-module">Module ' +
+        number +
+        '</span><span class="catalogue-count">' +
+        questions +
+        ' questions</span><span class="icon icon-next"></span></button>'
+      );
+    })
+    .join("");
+
+  const kinds = [
+    ["live", "Live coding"],
+    ["inclass", "In-class coding"],
+    ["homework", "Homework"],
+  ];
+  const stat = (label, list) => {
+    const progress = progressOf(list);
+    return (
+      '<div class="progress-stat"><p><strong>' +
+      progress.done +
+      "</strong> / " +
+      progress.total +
+      "</p><p>" +
+      label +
+      "</p>" +
+      barHtml(progress.percent) +
+      "</div>"
+    );
+  };
+  const tab = (range, label) =>
+    '<button type="button" data-range="' +
+    range +
+    '" aria-pressed="' +
+    (homeRange === range) +
+    '">' +
+    label +
+    "</button>";
+
+  contentPlaceholderPanel.innerHTML =
+    '<div class="home-main"><h2>' +
+    (last ? "Pick up where you left off" : "Pick a quiz to start") +
+    '</h2><button type="button" class="continue-card" data-open-quiz="' +
+    current.originalIndex +
+    '"><span class="continue-title">' +
+    escapeHtml(MODULE_TOPICS[currentModule]) +
+    '</span><span class="continue-meta">' +
+    escapeHtml(quizBreadcrumb(current.quiz)) +
+    '</span><span class="icon icon-next"></span>' +
+    barHtml(progressOf(inModule(currentModule)).percent) +
+    '</button><section class="catalogue" aria-label="Browse by module"><div class="catalogue-tabs">' +
+    tab("05", "Modules 05–10") +
+    tab("11", "Modules 11–15") +
+    "</div>" +
+    rows +
+    '</section></div><aside class="progress-panel" aria-label="Your progress"><h3>Your progress</h3>' +
+    stat("All quizzes", entries) +
+    kinds
+      .map(([kind, label]) =>
+        stat(
+          label,
+          entries.filter((entry) => classifyQuiz(entry.quiz).kind === kind),
+        ),
+      )
+      .join("") +
+    "</aside>";
 }
 
 function parseDayCode(title) {
@@ -232,7 +373,7 @@ function quizBreadcrumb(quiz) {
   } else {
     parts.push(info.kindLabel);
   }
-  return parts.join(" · ");
+  return parts.join(" / ");
 }
 
 function displayQuizLabel(quiz) {
@@ -373,7 +514,6 @@ function createGroupHeader(key, label, count, className, forceExpand) {
   const arrow = document.createElement("span");
   arrow.className = "task-arrow";
   arrow.setAttribute("aria-hidden", "true");
-  arrow.textContent = "▼";
 
   const text = document.createElement("span");
   text.className = "group-header-label";
@@ -421,7 +561,7 @@ function renderQuizItem(entry) {
   metaSpan.textContent =
     original === displayQuizLabel(entry.quiz)
       ? questionLabel
-      : original + " · " + questionLabel;
+      : original;
   link.title = original;
   link.setAttribute(
     "aria-label",
@@ -555,10 +695,11 @@ function renderSidebarMenu(entries) {
             "Day " +
             dayNum +
             (sampleCode
-              ? " · M" +
+              ? " (M" +
                 String(sampleCode.moduleNum).padStart(2, "0") +
                 "T" +
-                String(dayNum).padStart(2, "0")
+                String(dayNum).padStart(2, "0") +
+                ")"
               : "");
           const dayHeader = createGroupHeader(
             dayKey,
@@ -2259,9 +2400,9 @@ function ensurePlaygroundChrome(container) {
   find.innerHTML =
     '<input class="playground-find-input" type="text" spellcheck="false" />' +
     '<span class="playground-find-count"></span>' +
-    '<button type="button" class="playground-find-btn" data-find="prev" aria-label="Previous match">↑</button>' +
-    '<button type="button" class="playground-find-btn" data-find="next" aria-label="Next match">↓</button>' +
-    '<button type="button" class="playground-find-btn" data-find="close" aria-label="Close find">×</button>';
+    '<button type="button" class="playground-find-btn" data-find="prev" aria-label="Previous match"><span class="icon icon-previous"></span></button>' +
+    '<button type="button" class="playground-find-btn" data-find="next" aria-label="Next match"><span class="icon icon-next"></span></button>' +
+    '<button type="button" class="playground-find-btn" data-find="close" aria-label="Close find"><span class="icon icon-close"></span></button>';
   stage.appendChild(current);
   stage.appendChild(highlight);
   stage.appendChild(editor);
@@ -2814,6 +2955,15 @@ function bindPlayground(container, quizIndex, questionIndex, question) {
   });
 }
 
+// Emoji stay when the program has to print them; elsewhere they are decoration.
+function withoutDecorativeEmoji(question) {
+  const text = String(question.text || "");
+  if (/\p{Extended_Pictographic}/u.test(question.code || "")) {
+    return text;
+  }
+  return text.replace(/\p{Extended_Pictographic}[\uFE0F\u200D]*[ \t]*/gu, "");
+}
+
 function selectQuiz(index, scrollTargetQuestion = null) {
   const quiz = QUIZ_DATA[index];
   if (!quiz) {
@@ -2831,6 +2981,13 @@ function selectQuiz(index, scrollTargetQuestion = null) {
   }
 
   activeQuizIndex = index;
+  localStorage.setItem(
+    LAST_QUIZ_KEY,
+    quizKeyFor({ quiz, originalIndex: index }),
+  );
+  // Keeps the open quiz on refresh and makes the address shareable.
+  history.replaceState(null, "", "?quiz=" + index);
+  renderProgress();
   expandQuizPath(quiz);
   refreshSidebar();
 
@@ -2876,7 +3033,10 @@ function selectQuiz(index, scrollTargetQuestion = null) {
     const statement = document.createElement("div");
     statement.className = "question-statement";
     statement.innerHTML =
-      renderQuestionStatement(q.text, Boolean(q.testCasesHtml)) +
+      renderQuestionStatement(
+        withoutDecorativeEmoji(q),
+        Boolean(q.testCasesHtml),
+      ) +
       renderQuestionImages(q.images);
     readCol.appendChild(statement);
 
@@ -2899,7 +3059,10 @@ function selectQuiz(index, scrollTargetQuestion = null) {
       }
       const wrap = document.createElement("div");
       wrap.className = "test-cases-wrapper";
-      wrap.innerHTML = enrichTestCasesHtml(q.testCasesHtml, q.text);
+      wrap.innerHTML = enrichTestCasesHtml(q.testCasesHtml, q.text).replace(
+        /(Passed all tests!)\s*✅/g,
+        "$1",
+      );
       readCol.appendChild(wrap);
     } else {
       const missing = document.createElement("p");
@@ -2972,26 +3135,26 @@ function selectQuiz(index, scrollTargetQuestion = null) {
     actions.className = "code-header-actions";
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
-    copyBtn.className = "btn-copy-code";
-    copyBtn.textContent = "Copy Code";
+    copyBtn.className = "btn btn-copy-code";
+    copyBtn.textContent = "Copy";
     copyBtn.addEventListener("click", () => copyCodeText(copyBtn));
     const testBtn = document.createElement("button");
     testBtn.type = "button";
-    testBtn.className = "btn-test-code";
-    testBtn.textContent = "Test it out";
+    testBtn.className = "btn btn-primary btn-test-code";
+    testBtn.textContent = "Edit and run";
     const runBtn = document.createElement("button");
     runBtn.type = "button";
-    runBtn.className = "btn-run-code";
+    runBtn.className = "btn btn-primary btn-run-code";
     runBtn.textContent = "Run";
     runBtn.hidden = true;
     const resetBtn = document.createElement("button");
     resetBtn.type = "button";
-    resetBtn.className = "btn-reset-code";
+    resetBtn.className = "btn btn-reset-code";
     resetBtn.textContent = "Reset";
     resetBtn.hidden = true;
     const doneBtn = document.createElement("button");
     doneBtn.type = "button";
-    doneBtn.className = "btn-done-code";
+    doneBtn.className = "btn btn-done-code";
     doneBtn.textContent = "Done";
     doneBtn.hidden = true;
     actions.appendChild(copyBtn);
@@ -3050,13 +3213,9 @@ function selectQuiz(index, scrollTargetQuestion = null) {
     setTimeout(() => {
       const element = document.getElementById("q-" + scrollTargetQuestion);
       if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "center" });
-        element.style.borderColor = "var(--primary-color)";
-        element.style.boxShadow = "0 0 15px rgba(99, 102, 241, 0.3)";
-        setTimeout(() => {
-          element.style.borderColor = "";
-          element.style.boxShadow = "";
-        }, 2500);
+        element.scrollIntoView({ block: "start" });
+        element.classList.add("is-target");
+        setTimeout(() => element.classList.remove("is-target"), 2500);
       }
     }, 100);
   } else {
@@ -3087,10 +3246,7 @@ function updateSidebarToggleState() {
     ? sidebarDrawer.classList.contains("open")
     : !document.body.classList.contains("sidebar-collapsed");
   btnMobileMenu.setAttribute("aria-expanded", expanded ? "true" : "false");
-  if (btnOpenSidebar) {
-    btnOpenSidebar.setAttribute("aria-expanded", expanded ? "true" : "false");
-  }
-  sidebarDrawer.setAttribute("aria-hidden", expanded ? "false" : "true");
+  btnCloseSidebar.setAttribute("aria-expanded", expanded ? "true" : "false");
 }
 
 function closeMobileMenu() {
@@ -3111,20 +3267,14 @@ function setDesktopSidebarCollapsed(collapsed) {
   updateSidebarToggleState();
 }
 
-function closeSidebar() {
+function toggleSidebar() {
   if (isMobileSidebar()) {
     closeMobileMenu();
     return;
   }
-  setDesktopSidebarCollapsed(true);
-}
-
-function openSidebar() {
-  if (isMobileSidebar()) {
-    openMobileMenu();
-    return;
-  }
-  setDesktopSidebarCollapsed(false);
+  setDesktopSidebarCollapsed(
+    !document.body.classList.contains("sidebar-collapsed"),
+  );
 }
 
 function restoreSidebarState() {
@@ -3134,7 +3284,7 @@ function restoreSidebarState() {
     return;
   }
   setDesktopSidebarCollapsed(
-    localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1",
+    localStorage.getItem(SIDEBAR_COLLAPSED_KEY) !== "0",
   );
 }
 
@@ -3146,7 +3296,7 @@ function syncSidebarForViewport() {
   }
   closeMobileMenu();
   setDesktopSidebarCollapsed(
-    localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1",
+    localStorage.getItem(SIDEBAR_COLLAPSED_KEY) !== "0",
   );
 }
 
@@ -3192,11 +3342,33 @@ function setupEventListeners() {
   });
 
   if (btnCloseSidebar) {
-    btnCloseSidebar.addEventListener("click", closeSidebar);
+    btnCloseSidebar.addEventListener("click", toggleSidebar);
   }
-  if (btnOpenSidebar) {
-    btnOpenSidebar.addEventListener("click", openSidebar);
-  }
+
+  btnMarkDone.addEventListener("click", () => {
+    const entry = {
+      quiz: QUIZ_DATA[activeQuizIndex],
+      originalIndex: activeQuizIndex,
+    };
+    toggleCompletion(quizKeyFor(entry), !isDone(entry));
+    refreshSidebar();
+  });
+
+  contentPlaceholderPanel.addEventListener("click", (event) => {
+    const range = event.target.closest("[data-range]");
+    if (range) {
+      homeRange = range.dataset.range;
+      renderHome();
+      contentPlaceholderPanel
+        .querySelector('[data-range="' + homeRange + '"]')
+        .focus();
+      return;
+    }
+    const target = event.target.closest("[data-open-quiz]");
+    if (target) {
+      selectQuiz(Number(target.dataset.openQuiz));
+    }
+  });
 
   sidebarBackdrop.addEventListener("click", closeMobileMenu);
   mobileSidebarQuery.addEventListener("change", syncSidebarForViewport);
@@ -3262,9 +3434,7 @@ function setupEventListeners() {
         title.className = "result-title";
         title.textContent =
           quizBreadcrumb(QUIZ_DATA[r.quizIndex]) +
-          " · " +
-          r.quizTitle +
-          " · " +
+          " / " +
           r.questionNum;
 
         const snippet = document.createElement("div");
@@ -3321,7 +3491,7 @@ function setupEventListeners() {
         hideSearchResults();
         return;
       }
-      closeSidebar();
+      closeMobileMenu();
     }
     const typingTarget =
       e.target &&
@@ -3376,8 +3546,7 @@ window.copyCodeText = function (button) {
     button.textContent = label;
     setTimeout(() => {
       button.textContent = origText;
-      button.style.borderColor = "";
-      button.style.color = "";
+      button.classList.remove("is-copied");
     }, 1500);
   };
 
@@ -3389,9 +3558,8 @@ window.copyCodeText = function (button) {
   navigator.clipboard
     .writeText(code)
     .then(() => {
-      button.style.borderColor = "var(--success-color)";
-      button.style.color = "#34d399";
-      showStatus("Copied!");
+      button.classList.add("is-copied");
+      showStatus("Copied");
     })
     .catch(() => {
       showStatus("Copy failed");
