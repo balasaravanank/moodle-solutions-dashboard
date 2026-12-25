@@ -675,6 +675,10 @@ body.sidebar-collapsed .sidebar-open {
   background: #090a0f;
 }
 
+.playground-shell[hidden] {
+  display: none;
+}
+
 .playground-gutter {
   position: sticky;
   left: 0;
@@ -855,6 +859,10 @@ body.sidebar-collapsed .sidebar-open {
   max-height: none;
   overflow: auto;
   color: var(--text-main);
+}
+
+.playground-result[hidden] {
+  display: none;
 }
 
 .playground-result-head {
