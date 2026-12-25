@@ -51,13 +51,13 @@ const server = http.createServer((req, res) => {
   } else if (pathname === '/test_runner.html') {
     filePath = path.join(__dirname, 'test_runner.html');
   } else if (pathname === '/popup.html') {
-    filePath = path.join(__dirname, '../popup.html');
+    filePath = path.join(__dirname, '../extension/popup.html');
   } else if (pathname === '/popup.css') {
-    filePath = path.join(__dirname, '../popup.css');
+    filePath = path.join(__dirname, '../extension/popup.css');
   } else if (pathname === '/popup.js') {
-    filePath = path.join(__dirname, '../popup.js');
+    filePath = path.join(__dirname, '../extension/popup.js');
   } else if (pathname === '/content.js') {
-    filePath = path.join(__dirname, '../content.js');
+    filePath = path.join(__dirname, '../extension/content.js');
   } else {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Route Not Found');

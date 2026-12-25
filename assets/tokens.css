@@ -1,0 +1,208 @@
+/* Design tokens and base styles shared by the landing page and the dashboard. */
+:root {
+  --bg: #121212;
+  --surface: #1a1a1a;
+  --raised: #252525;
+  --line: #303030;
+  --text: #f2f2f2;
+  --muted: #a6a6a6;
+
+  --accent: #7fb0ff; /* links, selection, focus */
+  --accent-fill: #2f6fe4; /* primary buttons, white text */
+  --accent-soft: rgba(79, 140, 255, 0.14);
+  --pass: #6cc58a;
+  --fail: #f28b82;
+  --hand: #f0d9a0; /* handwritten notes on the landing page only */
+
+  --font-ui: "DM Sans", system-ui, sans-serif;
+  --font-code: "IBM Plex Mono", Consolas, monospace;
+  --font-hand: "Caveat", cursive;
+
+  --radius: 8px;
+  --radius-lg: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.5 var(--font-ui);
+  scrollbar-color: #444 transparent;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.btn-primary {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #265fc9;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 2000;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--accent-fill);
+  color: #fff;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Java syntax colours for Prism */
+.token.comment {
+  color: #8a8f98;
+}
+.token.keyword {
+  color: #d99a77;
+}
+.token.string,
+.token.char {
+  color: #84bd8b;
+}
+.token.number,
+.token.boolean {
+  color: #56bcc6;
+}
+.token.function {
+  color: #7fb0ff;
+}
+.token.annotation {
+  color: #c9b76c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* Line icons, drawn in the current text colour */
+span.icon {
+  display: inline-flex;
+}
+
+.icon::before {
+  content: "";
+  display: inline-block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
+
+.icon-menu::before {
+  mask-image: url("icons/ui/menu.svg");
+}
+.icon-close::before {
+  mask-image: url("icons/ui/close.svg");
+}
+.icon-search::before {
+  mask-image: url("icons/ui/search.svg");
+}
+.icon-previous::before {
+  mask-image: url("icons/ui/previous.svg");
+}
+.icon-next::before {
+  mask-image: url("icons/ui/next.svg");
+}
+
+.icon-home::before {
+  mask-image: url("icons/ui/home.svg");
+}
+.icon-panel::before {
+  mask-image: url("icons/ui/panel.svg");
+}
+.icon-book::before {
+  mask-image: url("icons/ui/book.svg");
+}
+
+.bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.topic-art {
+  display: block;
+  width: 120px;
+  height: 72px;
+  color: #7a7a7a;
+}

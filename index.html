@@ -3,23 +3,112 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Java Modules: solved coding questions you can run</title>
     <meta
-      http-equiv="Cache-Control"
-      content="no-cache, no-store, must-revalidate"
+      name="description"
+      content="Solved Java questions from modules 6 to 15, with sample tests and an editor that runs in the browser."
     />
-    <meta http-equiv="refresh" content="0; url=modules-11-15.html" />
-    <link rel="canonical" href="modules-11-15.html" />
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="icon" href="favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <meta name="theme-color" content="#08090f" />
-    <title>Java Modules</title>
-    <script>
-      location.replace("modules-11-15.html");
-    </script>
+    <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/icons/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#121212" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/tokens.css?v=20261225g" />
+    <link rel="stylesheet" href="assets/landing.css?v=20261225g" />
   </head>
   <body>
-    <p><a href="modules-11-15.html">Open Modules 11–15</a></p>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
+      <a class="brand" href="index.html">
+        <img src="assets/icons/icon.svg" width="28" height="28" alt="" />
+        Java Modules
+      </a>
+      <a href="modules-05-10.html">Modules 05–10</a>
+      <a href="modules-11-15.html">Modules 11–15</a>
+      <a class="btn" href="#modules">Browse topics</a>
+    </nav>
+
+    <main id="main">
+      <header class="hero">
+        <h1>
+          From recursion to graphs, <span class="hand">every</span> Java
+          solution in one place.
+        </h1>
+        <p>
+          Read the question, see how the solution works, then change the code
+          and run it in your browser.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="modules-11-15.html">Open modules 11–15</a>
+          <a class="btn" href="modules-05-10.html">Open modules 05–10</a>
+        </div>
+        <ul class="stats">
+          <li><strong id="stat-questions"></strong> questions</li>
+          <li><strong id="stat-quizzes"></strong> quizzes</li>
+          <li><strong id="stat-modules"></strong> modules</li>
+        </ul>
+      </header>
+
+      <section class="demo" aria-label="Example question">
+        <div class="note">
+          <h2 class="hand">The question</h2>
+          <p>Given an integer n, return true if it is a power of two. Otherwise, return false.</p>
+        </div>
+        <div class="note">
+          <h2 class="hand">The solution</h2>
+          <pre tabindex="0" aria-label="Java solution"><code><span class="token keyword">int</span> n = sc.<span class="token function">nextInt</span>();
+
+<span class="token keyword">if</span> (n &gt; <span class="token number">0</span> &amp;&amp; (n &amp; (n - <span class="token number">1</span>)) == <span class="token number">0</span>) {
+    System.out.<span class="token function">println</span>(<span class="token boolean">true</span>);
+} <span class="token keyword">else</span> {
+    System.out.<span class="token function">println</span>(<span class="token boolean">false</span>);
+}</code></pre>
+        </div>
+        <div class="note">
+          <h2 class="hand">The run</h2>
+          <dl>
+            <dt>Input</dt>
+            <dd>1</dd>
+            <dt>Output</dt>
+            <dd>true</dd>
+          </dl>
+          <p class="pass">Passed sample test</p>
+        </div>
+      </section>
+
+      <section class="pledge" aria-labelledby="pledge-title">
+        <h2 class="hand" id="pledge-title">Learn it, don't copy it.</h2>
+        <p>
+          This site is for educational purposes only. Try each question
+          yourself first, then use the solution to check your thinking and
+          improve your logic.
+        </p>
+        <p>
+          Don't fool yourself: pasting an answer into a quiz or exam may get you
+          the marks, but it won't teach you to solve the next one.
+        </p>
+      </section>
+
+      <section class="modules" id="modules">
+        <h2>Pick a topic</h2>
+        <p>Each day has live coding, class coding and homework questions.</p>
+        <ul class="module-list" id="module-list"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      For educational purposes only. Your completed quizzes and edited code are
+      saved in this browser.
+    </footer>
+
+    <script src="assets/quiz-data.js?v=20261225ao"></script>
+    <script src="assets/topics.js?v=20261225g"></script>
+    <script src="assets/landing.js?v=20261225g"></script>
   </body>
 </html>

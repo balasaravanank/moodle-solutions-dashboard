@@ -9,22 +9,19 @@
     />
     <meta http-equiv="Pragma" content="no-cache" />
     <title>Java Modules · Modules 05–10</title>
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="icon" href="favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <meta name="theme-color" content="#08090f" />
+    <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/icons/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#121212" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="dashboard.css?v=20261225ap" />
+    <link rel="stylesheet" href="assets/tokens.css?v=20261225f" />
+    <link rel="stylesheet" href="assets/dashboard.css?v=20261225f" />
   </head>
   <body
     data-module-min="5"
@@ -43,12 +40,12 @@
         aria-expanded="false"
         aria-label="Open quiz menu"
       >
-        ☰
+        <span class="icon icon-menu"></span>
       </button>
       <span class="mobile-brand">
         <img
           class="app-icon app-icon-sm"
-          src="icon.svg"
+          src="assets/icons/icon.svg"
           width="28"
           height="28"
           alt=""
@@ -59,46 +56,38 @@
       </span>
       <span
         class="badge"
-        id="lbl-mobile-total-count"
-        style="
-          background: var(--primary-color);
-          padding: 4px 10px;
-          border-radius: 12px;
-          font-size: 11px;
-          font-weight: bold;
-        "
-        >0</span
-      >
+        id="lbl-mobile-total-count">0</span>
     </div>
 
     <aside class="sidebar" id="sidebar-drawer">
       <div class="sidebar-header">
         <div class="sidebar-header-row">
-          <div class="sidebar-brand">
+          <a class="sidebar-brand" href="index.html">
             <img
               class="app-icon"
-              src="icon.svg"
+              src="assets/icons/icon.svg"
               width="40"
               height="40"
               alt=""
             />
             <h1 id="lbl-sidebar-course">Java Modules</h1>
-          </div>
+          </a>
           <button
             type="button"
             id="btn-close-sidebar"
             class="sidebar-close"
             aria-controls="sidebar-drawer"
-            aria-label="Close quiz menu"
+            aria-expanded="true"
+            aria-label="Toggle sidebar"
           >
-            ×
+            <span class="icon icon-panel"></span>
           </button>
         </div>
-        <p id="lbl-sidebar-meta">0 Quizzes Extracted</p>
       </div>
-      <nav class="page-nav" aria-label="Module ranges">
-        <a href="modules-05-10.html" aria-current="page">Modules 05–10</a>
-        <a href="modules-11-15.html">Modules 11–15</a>
+      <nav class="page-nav" aria-label="Main">
+        <a class="icon icon-home" href="index.html">Home</a>
+        <a class="icon icon-book" href="modules-05-10.html" aria-current="page">Modules 05–10</a>
+        <a class="icon icon-book" href="modules-11-15.html">Modules 11–15</a>
       </nav>
       <div class="search-box">
         <label class="visually-hidden" for="txt-sidebar-search"
@@ -107,7 +96,7 @@
         <input
           type="search"
           id="txt-sidebar-search"
-          placeholder="Filter by module, day, or quiz..."
+          placeholder="Filter this page"
           autocomplete="off"
         />
       </div>
@@ -116,28 +105,22 @@
         <button type="button" id="btn-expand-all">Expand all</button>
       </div>
       <div class="sidebar-menu" id="sidebar-menu-list"></div>
+      <div class="sidebar-footer">
+        <span id="lbl-sidebar-meta"></span>
+        <span class="bar" aria-hidden="true"><span id="bar-sidebar"></span></span>
+      </div>
     </aside>
 
     <main class="main-content" id="main-content">
       <div class="global-search-header-container">
-        <button
-          type="button"
-          id="btn-open-sidebar"
-          class="sidebar-open"
-          aria-controls="sidebar-drawer"
-          aria-expanded="true"
-          aria-label="Open quiz menu"
-        >
-          ☰
-        </button>
-        <div class="global-search-wrapper">
+        <div class="global-search-wrapper icon icon-search">
           <label class="visually-hidden" for="txt-global-search"
             >Search questions and code in all modules</label
           >
           <input
             type="search"
             id="txt-global-search"
-            placeholder="Search through all questions and code..."
+            placeholder="Search questions and code in all modules"
             autocomplete="off"
             role="combobox"
             aria-autocomplete="list"
@@ -149,9 +132,6 @@
             id="search-results-container"
             role="listbox"
           ></div>
-        </div>
-        <div>
-          <span class="badge" id="lbl-total-count">Loading...</span>
         </div>
       </div>
 
@@ -165,40 +145,34 @@
               id="link-quiz-page"
               target="_blank"
               rel="noopener noreferrer"
-              >View Quiz Outline</a
+              >Open quiz in Moodle</a
             >
             <a
               href="#"
               id="link-quiz-review"
               target="_blank"
               rel="noopener noreferrer"
-              >View Attempt Review</a
+              >Open attempt review</a
             >
           </div>
-        </div>
-
-        <div class="quiz-nav-bar" id="quiz-nav-bar" hidden>
-          <button type="button" id="btn-prev-quiz">Previous quiz</button>
-          <button type="button" id="btn-next-quiz">Next quiz</button>
+          <div class="quiz-nav-bar" id="quiz-nav-bar" hidden>
+            <button type="button" class="btn btn-done" id="btn-mark-done" aria-pressed="false">
+              Mark as done
+            </button>
+            <button type="button" class="btn btn-previous" id="btn-prev-quiz">Previous quiz</button>
+            <button type="button" class="btn btn-next" id="btn-next-quiz">Next quiz</button>
+          </div>
         </div>
 
         <div id="questions-list-container"></div>
       </div>
 
-      <div id="content-placeholder-panel" class="empty-state">
-        <div class="empty-state-icon">
-          <img src="icon.svg" width="72" height="72" alt="" />
-        </div>
-        <h3>Java Modules</h3>
-        <p>
-          Select a quiz from the sidebar to view code solutions, question text,
-          and execution test cases. Modules 11–15 are on the other page.
-        </p>
-      </div>
+      <div id="content-placeholder-panel" class="home"></div>
     </main>
 
-    <script src="quiz-data.js?v=20261225ao"></script>
-    <script src="dashboard.js?v=20261225ao"></script>
+    <script src="assets/quiz-data.js?v=20261225c"></script>
+    <script src="assets/topics.js?v=20261225f"></script>
+    <script src="assets/dashboard.js?v=20261225f"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
   </body>
