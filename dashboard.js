@@ -1499,7 +1499,7 @@ function highlightCompilerOutput(text) {
   return String(text || "")
     .split(/\r?\n/)
     .map((line) => {
-      if (/error:|warning:/.test(line)) {
+      if (/error:|warning:/i.test(line)) {
         return (
           '<span class="compile-error-line">' + escapeHtml(line) + "</span>"
         );
@@ -1519,7 +1519,7 @@ function resizePlaygroundEditor(editor) {
   if (!editor) {
     return;
   }
-  const shell = editor.parentElement;
+  const shell = editor.closest(".playground-shell");
   editor.style.height = "auto";
   const minHeight = isMobileCodeLayout()
     ? 220
@@ -1544,6 +1544,7 @@ function highlightPlaygroundEditor(container) {
     Prism.highlightElement(code);
   }
   resizePlaygroundEditor(editor);
+  refreshPlaygroundChrome(container);
   if (shell) {
     shell.scrollTop = scrollTop;
     shell.scrollLeft = scrollLeft;
@@ -1619,6 +1620,108 @@ function renderPlaygroundResult(result, payload) {
   }
 }
 
+let browserJavaRunnerPromise = null;
+
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[src="' + src + '"]');
+    if (existing) {
+      if (typeof window.cheerpjInit === "function") {
+        resolve();
+        return;
+      }
+      existing.addEventListener("load", () => resolve());
+      existing.addEventListener("error", () => {
+        reject(new Error("Could not load the in-browser Java runtime."));
+      });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      reject(new Error("Could not load the in-browser Java runtime."));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+function withTimeout(promise, ms, message) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+async function getBrowserJavaRunner() {
+  if (!browserJavaRunnerPromise) {
+    browserJavaRunnerPromise = (async () => {
+      await loadScriptOnce("https://cjrtnc.leaningtech.com/5.1/loader.js");
+      if (typeof window.cheerpjInit !== "function") {
+        throw new Error("The in-browser Java runtime did not start.");
+      }
+      await window.cheerpjInit({ version: 17, status: "none" });
+      const lib = await window.cheerpjRunLibrary(
+        "/app/playground/PlaygroundRunner.jar",
+      );
+      return lib.PlaygroundRunner;
+    })().catch((error) => {
+      browserJavaRunnerPromise = null;
+      throw error;
+    });
+  }
+  return browserJavaRunnerPromise;
+}
+
+async function runPlaygroundInBrowser(code, stdin, onStatus) {
+  if (onStatus) {
+    onStatus(
+      "Loading Java in the browser. The first run can take a little while...",
+    );
+  }
+  const runner = await withTimeout(
+    getBrowserJavaRunner(),
+    90000,
+    "The in-browser Java runtime took too long to start.",
+  );
+  if (onStatus) {
+    onStatus("Running the first sample test...");
+  }
+  const raw = await withTimeout(
+    runner.compileAndRun(code, stdin || ""),
+    20000,
+    "The program ran too long and was stopped.",
+  );
+  return JSON.parse(String(raw || "{}"));
+}
+
+async function runPlaygroundPayload(code, stdin, onStatus) {
+  try {
+    const response = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, stdin }),
+    });
+    const contentType = response.headers.get("Content-Type") || "";
+    if (contentType.includes("application/json")) {
+      const payload = await response.json();
+      if (response.ok || payload.stderr || payload.stage) {
+        return payload;
+      }
+    }
+  } catch (error) {}
+  return runPlaygroundInBrowser(code, stdin, onStatus);
+}
+
 async function runPlayground(container, quizIndex, questionIndex, question) {
   const runBtn = container.querySelector(".btn-run-code");
   const result = playgroundResult(container);
@@ -1632,18 +1735,16 @@ async function runPlayground(container, quizIndex, questionIndex, question) {
     html: "<p>Running the first sample test...</p>",
   });
   try {
-    const response = await fetch("/api/run", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        code,
-        stdin: testCase ? testCase.input : "",
-      }),
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok && !payload.stderr) {
-      throw new Error("The playground server did not accept this run.");
-    }
+    const payload = await runPlaygroundPayload(
+      code,
+      testCase ? testCase.input : "",
+      (message) => {
+        renderPlaygroundResult(result, {
+          tone: "is-running",
+          html: "<p>" + escapeHtml(message) + "</p>",
+        });
+      },
+    );
     const compileFailed = payload.stage === "compile" && !payload.ok;
     const stdout = payload.stdout || "";
     const stderr = payload.stderr || "";
@@ -1700,7 +1801,14 @@ async function runPlayground(container, quizIndex, questionIndex, question) {
   } catch (error) {
     renderPlaygroundResult(result, {
       tone: "is-fail",
-      html: "<strong>Playground is unavailable</strong><p>Start the local dashboard with <code>python serve.py</code> so the code can be compiled and run.</p>",
+      html:
+        "<strong>Could not run this program</strong><p>" +
+        escapeHtml(
+          error && error.message
+            ? error.message
+            : "The in-browser Java runtime could not compile or run this code.",
+        ) +
+        "</p>",
     });
   } finally {
     runBtn.disabled = false;
@@ -1708,8 +1816,964 @@ async function runPlayground(container, quizIndex, questionIndex, question) {
   }
 }
 
+const EDITOR_PAIRS = {
+  "(": ")",
+  "[": "]",
+  "{": "}",
+  '"': '"',
+  "'": "'",
+};
+const EDITOR_CLOSERS = new Set([")", "]", "}", '"', "'"]);
+const EDITOR_INDENT = "    ";
+const EDITOR_OPENERS = "{[(";
+const EDITOR_BRACKETS = "{}[]()";
+
+function currentLineIndent(value, pos) {
+  const lineStart = value.lastIndexOf("\n", pos - 1) + 1;
+  let index = lineStart;
+  while (
+    index < value.length &&
+    (value[index] === " " || value[index] === "\t")
+  ) {
+    index += 1;
+  }
+  return value.slice(lineStart, index);
+}
+
+function commitPlaygroundEditor(editor) {
+  editor.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function editorContainer(editor) {
+  return editor.closest(".code-container");
+}
+
+function isModKey(event) {
+  return event.ctrlKey || event.metaKey;
+}
+
+function replaceEditorRange(
+  editor,
+  start,
+  end,
+  text,
+  selectionStart,
+  selectionEnd,
+) {
+  editor.focus();
+  editor.setSelectionRange(start, end);
+  let inserted = false;
+  try {
+    inserted = document.execCommand("insertText", false, text);
+  } catch (error) {
+    inserted = false;
+  }
+  if (!inserted) {
+    editor.setRangeText(text, start, end, "end");
+  }
+  const from =
+    selectionStart == null ? start + String(text).length : selectionStart;
+  const to = selectionEnd == null ? from : selectionEnd;
+  editor.setSelectionRange(from, to);
+  commitPlaygroundEditor(editor);
+}
+
+function lineStartIndex(value, line) {
+  let index = 0;
+  for (let i = 0; i < line; i += 1) {
+    const next = value.indexOf("\n", index);
+    if (next < 0) {
+      return value.length;
+    }
+    index = next + 1;
+  }
+  return index;
+}
+
+function selectedLineBounds(value, start, end) {
+  const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+  let rangeEnd = end;
+  if (end > start && value[end - 1] === "\n") {
+    rangeEnd = end - 1;
+  }
+  let lineEnd = value.indexOf("\n", rangeEnd);
+  if (lineEnd < 0) {
+    lineEnd = value.length;
+  }
+  return { lineStart, lineEnd };
+}
+
+function javaCodeMask(value) {
+  const mask = new Array(value.length).fill(true);
+  let index = 0;
+  while (index < value.length) {
+    const ch = value[index];
+    const next = value[index + 1];
+    if (ch === "/" && next === "/") {
+      while (index < value.length && value[index] !== "\n") {
+        mask[index] = false;
+        index += 1;
+      }
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      mask[index] = false;
+      if (index + 1 < value.length) {
+        mask[index + 1] = false;
+      }
+      index += 2;
+      while (
+        index < value.length &&
+        !(value[index] === "*" && value[index + 1] === "/")
+      ) {
+        mask[index] = false;
+        index += 1;
+      }
+      if (index < value.length) {
+        mask[index] = false;
+        if (index + 1 < value.length) {
+          mask[index + 1] = false;
+        }
+        index += 2;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      mask[index] = false;
+      index += 1;
+      while (index < value.length) {
+        mask[index] = false;
+        if (value[index] === "\\") {
+          index += 1;
+          if (index < value.length) {
+            mask[index] = false;
+          }
+          index += 1;
+          continue;
+        }
+        if (value[index] === quote) {
+          index += 1;
+          break;
+        }
+        index += 1;
+      }
+      continue;
+    }
+    index += 1;
+  }
+  return mask;
+}
+
+function matchingBracketIndex(value, index) {
+  const mask = javaCodeMask(value);
+  if (!mask[index]) {
+    return -1;
+  }
+  const openToClose = { "(": ")", "[": "]", "{": "}" };
+  const closeToOpen = { ")": "(", "]": "[", "}": "{" };
+  const ch = value[index];
+  if (openToClose[ch]) {
+    let depth = 0;
+    for (let i = index; i < value.length; i += 1) {
+      if (!mask[i]) {
+        continue;
+      }
+      if (value[i] === ch) {
+        depth += 1;
+      } else if (value[i] === openToClose[ch]) {
+        depth -= 1;
+        if (depth === 0) {
+          return i;
+        }
+      }
+    }
+  }
+  if (closeToOpen[ch]) {
+    let depth = 0;
+    for (let i = index; i >= 0; i -= 1) {
+      if (!mask[i]) {
+        continue;
+      }
+      if (value[i] === ch) {
+        depth += 1;
+      } else if (value[i] === closeToOpen[ch]) {
+        depth -= 1;
+        if (depth === 0) {
+          return i;
+        }
+      }
+    }
+  }
+  return -1;
+}
+
+function bracketIndexNearCaret(value, caret) {
+  if (caret > 0 && EDITOR_BRACKETS.includes(value[caret - 1])) {
+    return caret - 1;
+  }
+  if (caret < value.length && EDITOR_BRACKETS.includes(value[caret])) {
+    return caret;
+  }
+  return -1;
+}
+
+function wrapCodeOffsets(root, ranges) {
+  if (!root || !ranges.length) {
+    return;
+  }
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    nodes.push(walker.currentNode);
+  }
+  let offset = 0;
+  nodes.forEach((node) => {
+    const text = node.nodeValue;
+    const nodeStart = offset;
+    const nodeEnd = offset + text.length;
+    offset = nodeEnd;
+    const hits = ranges.filter(
+      (range) => range.start < nodeEnd && range.end > nodeStart,
+    );
+    if (!hits.length) {
+      return;
+    }
+    const cuts = new Set([0, text.length]);
+    hits.forEach((range) => {
+      cuts.add(Math.max(0, range.start - nodeStart));
+      cuts.add(Math.min(text.length, range.end - nodeStart));
+    });
+    const ordered = [...cuts].sort((a, b) => a - b);
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < ordered.length - 1; i += 1) {
+      const a = ordered[i];
+      const b = ordered[i + 1];
+      if (a === b) {
+        continue;
+      }
+      const absStart = nodeStart + a;
+      const absEnd = nodeStart + b;
+      const mark = hits.find(
+        (range) => absStart >= range.start && absEnd <= range.end,
+      );
+      const slice = text.slice(a, b);
+      if (mark) {
+        const span = document.createElement("span");
+        span.className = mark.className;
+        span.textContent = slice;
+        frag.appendChild(span);
+      } else {
+        frag.appendChild(document.createTextNode(slice));
+      }
+    }
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+
+function syncPlaygroundMirror(editor) {
+  const stage = editor.closest(".playground-stage");
+  const mirror = stage && stage.querySelector(".playground-mirror");
+  if (!mirror) {
+    return null;
+  }
+  const style = getComputedStyle(editor);
+  mirror.style.boxSizing = "border-box";
+  mirror.style.width = editor.clientWidth + "px";
+  mirror.style.fontFamily = style.fontFamily;
+  mirror.style.fontSize = style.fontSize;
+  mirror.style.fontWeight = style.fontWeight;
+  mirror.style.lineHeight = style.lineHeight;
+  mirror.style.letterSpacing = style.letterSpacing;
+  mirror.style.padding = style.padding;
+  mirror.style.border = style.border;
+  mirror.style.whiteSpace = style.whiteSpace;
+  mirror.style.overflowWrap = style.overflowWrap;
+  mirror.style.wordBreak = style.wordBreak;
+  mirror.style.tabSize = style.tabSize;
+  return mirror;
+}
+
+function measurePlaygroundOffset(editor, index) {
+  const mirror = syncPlaygroundMirror(editor);
+  const lineHeight = parseFloat(getComputedStyle(editor).lineHeight) || 22;
+  if (!mirror) {
+    return { top: 0, left: 0, height: lineHeight };
+  }
+  mirror.textContent = "";
+  mirror.appendChild(document.createTextNode(editor.value.slice(0, index)));
+  const marker = document.createElement("span");
+  marker.textContent = "\u200b";
+  mirror.appendChild(marker);
+  return {
+    top: marker.offsetTop,
+    left: marker.offsetLeft,
+    height: marker.offsetHeight || lineHeight,
+  };
+}
+
+function selectPlaygroundLine(editor, line) {
+  const value = editor.value;
+  const start = lineStartIndex(value, line);
+  let end = value.indexOf("\n", start);
+  if (end < 0) {
+    end = value.length;
+  }
+  editor.setSelectionRange(start, end);
+}
+
+function playgroundFindMatches(value, query) {
+  if (!query) {
+    return [];
+  }
+  const matches = [];
+  const hay = value.toLowerCase();
+  const needle = query.toLowerCase();
+  let from = 0;
+  while (from <= hay.length) {
+    const index = hay.indexOf(needle, from);
+    if (index < 0) {
+      break;
+    }
+    matches.push(index);
+    from = index + Math.max(needle.length, 1);
+  }
+  return matches;
+}
+
+function closePlaygroundFind(container) {
+  const find = container.querySelector(".playground-find");
+  if (find) {
+    find.hidden = true;
+  }
+  container._playgroundFindOpen = false;
+}
+
+function updatePlaygroundFindCount(container, matches, active) {
+  const count = container.querySelector(".playground-find-count");
+  if (!count) {
+    return;
+  }
+  if (!matches.length) {
+    count.textContent = "0/0";
+    return;
+  }
+  count.textContent = active + 1 + "/" + matches.length;
+}
+
+function jumpPlaygroundFind(container, direction, reset) {
+  const editor = container.querySelector(".playground-editor");
+  const input = container.querySelector(".playground-find-input");
+  const find = container.querySelector(".playground-find");
+  if (!editor || !input || !find) {
+    return;
+  }
+  if (find.dataset.mode === "goto") {
+    const line = parseInt(input.value, 10);
+    if (!line || line < 1) {
+      return;
+    }
+    const start = lineStartIndex(editor.value, line - 1);
+    editor.focus();
+    editor.setSelectionRange(start, start);
+    highlightPlaygroundEditor(container);
+    return;
+  }
+  const query = input.value;
+  container._playgroundFindQuery = query;
+  const matches = playgroundFindMatches(editor.value, query);
+  if (!matches.length) {
+    updatePlaygroundFindCount(container, matches, 0);
+    highlightPlaygroundEditor(container);
+    return;
+  }
+  let active = container._playgroundFindIndex || 0;
+  if (reset) {
+    const caret = editor.selectionStart;
+    active = matches.findIndex((index) => index >= caret);
+    if (active < 0) {
+      active = 0;
+    }
+  } else {
+    active = (active + direction + matches.length) % matches.length;
+  }
+  container._playgroundFindIndex = active;
+  const start = matches[active];
+  editor.focus();
+  editor.setSelectionRange(start, start + query.length);
+  updatePlaygroundFindCount(container, matches, active);
+  highlightPlaygroundEditor(container);
+}
+
+function openPlaygroundFind(container, mode) {
+  ensurePlaygroundChrome(container);
+  const editor = container.querySelector(".playground-editor");
+  const find = container.querySelector(".playground-find");
+  const input = container.querySelector(".playground-find-input");
+  if (!editor || !find || !input) {
+    return;
+  }
+  find.hidden = false;
+  find.dataset.mode = mode;
+  container._playgroundFindOpen = true;
+  input.placeholder = mode === "goto" ? "Go to line" : "Find";
+  const selected = editor.value.slice(
+    editor.selectionStart,
+    editor.selectionEnd,
+  );
+  if (mode === "goto") {
+    input.value = "";
+  } else if (selected && !selected.includes("\n")) {
+    input.value = selected;
+  } else {
+    input.value = container._playgroundFindQuery || "";
+  }
+  input.focus();
+  input.select();
+  if (mode !== "goto") {
+    jumpPlaygroundFind(container, 1, true);
+  }
+}
+
+function ensurePlaygroundChrome(container) {
+  const shell = container.querySelector(".playground-shell");
+  if (!shell || shell.dataset.chrome === "1") {
+    return;
+  }
+  const highlight = shell.querySelector(".playground-highlight");
+  const editor = shell.querySelector(".playground-editor");
+  const gutter = document.createElement("div");
+  gutter.className = "playground-gutter";
+  gutter.setAttribute("aria-hidden", "true");
+  const stage = document.createElement("div");
+  stage.className = "playground-stage";
+  const current = document.createElement("div");
+  current.className = "playground-current-line";
+  current.setAttribute("aria-hidden", "true");
+  const mirror = document.createElement("div");
+  mirror.className = "playground-mirror";
+  mirror.setAttribute("aria-hidden", "true");
+  const find = document.createElement("div");
+  find.className = "playground-find";
+  find.hidden = true;
+  find.innerHTML =
+    '<input class="playground-find-input" type="text" spellcheck="false" />' +
+    '<span class="playground-find-count"></span>' +
+    '<button type="button" class="playground-find-btn" data-find="prev" aria-label="Previous match">↑</button>' +
+    '<button type="button" class="playground-find-btn" data-find="next" aria-label="Next match">↓</button>' +
+    '<button type="button" class="playground-find-btn" data-find="close" aria-label="Close find">×</button>';
+  stage.appendChild(current);
+  stage.appendChild(highlight);
+  stage.appendChild(editor);
+  stage.appendChild(mirror);
+  shell.textContent = "";
+  shell.appendChild(gutter);
+  shell.appendChild(stage);
+  shell.appendChild(find);
+  shell.dataset.chrome = "1";
+  find.addEventListener("click", (event) => {
+    const action = event.target.getAttribute("data-find");
+    if (!action) {
+      return;
+    }
+    if (action === "close") {
+      closePlaygroundFind(container);
+      editor.focus();
+      return;
+    }
+    jumpPlaygroundFind(container, action === "prev" ? -1 : 1);
+  });
+  find
+    .querySelector(".playground-find-input")
+    .addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        jumpPlaygroundFind(container, event.shiftKey ? -1 : 1);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        closePlaygroundFind(container);
+        editor.focus();
+      }
+    });
+  find.querySelector(".playground-find-input").addEventListener("input", () => {
+    jumpPlaygroundFind(container, 1, true);
+  });
+  gutter.addEventListener("mousedown", (event) => {
+    const line = event.target.closest("[data-line]");
+    if (!line) {
+      return;
+    }
+    event.preventDefault();
+    selectPlaygroundLine(editor, Number(line.getAttribute("data-line")));
+    editor.focus();
+    refreshPlaygroundChrome(container);
+  });
+}
+
+function refreshPlaygroundChrome(container) {
+  if (!container) {
+    return;
+  }
+  ensurePlaygroundChrome(container);
+  const editor = container.querySelector(".playground-editor");
+  const gutter = container.querySelector(".playground-gutter");
+  const current = container.querySelector(".playground-current-line");
+  const highlight = container.querySelector(".playground-highlight code");
+  if (!editor || !gutter || !current) {
+    return;
+  }
+  const value = editor.value;
+  const lines = value.split("\n");
+  const caretLine =
+    value.slice(0, editor.selectionStart).split("\n").length - 1;
+  const lineHeight = parseFloat(getComputedStyle(editor).lineHeight) || 22;
+  gutter.textContent = "";
+  for (let i = 0; i < lines.length; i += 1) {
+    const top = measurePlaygroundOffset(editor, lineStartIndex(value, i)).top;
+    const bottom =
+      i + 1 < lines.length
+        ? measurePlaygroundOffset(editor, lineStartIndex(value, i + 1)).top
+        : measurePlaygroundOffset(editor, value.length).top + lineHeight;
+    const row = document.createElement("div");
+    row.className =
+      "playground-gutter-line" + (i === caretLine ? " is-active" : "");
+    row.dataset.line = String(i);
+    row.textContent = String(i + 1);
+    row.style.height = Math.max(bottom - top, lineHeight) + "px";
+    gutter.appendChild(row);
+  }
+  const currentTop = measurePlaygroundOffset(
+    editor,
+    lineStartIndex(value, caretLine),
+  ).top;
+  const currentBottom =
+    caretLine + 1 < lines.length
+      ? measurePlaygroundOffset(editor, lineStartIndex(value, caretLine + 1))
+          .top
+      : currentTop + lineHeight;
+  current.style.top = currentTop + "px";
+  current.style.height =
+    Math.max(currentBottom - currentTop, lineHeight) + "px";
+
+  if (!highlight) {
+    return;
+  }
+  const ranges = [];
+  const query = container._playgroundFindOpen
+    ? container._playgroundFindQuery || ""
+    : "";
+  playgroundFindMatches(value, query).forEach((start) => {
+    ranges.push({
+      start,
+      end: start + query.length,
+      className: "playground-find-hit",
+    });
+  });
+  const near = bracketIndexNearCaret(value, editor.selectionStart);
+  const match = near >= 0 ? matchingBracketIndex(value, near) : -1;
+  if (near >= 0 && match >= 0) {
+    ranges.push({
+      start: near,
+      end: near + 1,
+      className: "playground-bracket",
+    });
+    ranges.push({
+      start: match,
+      end: match + 1,
+      className: "playground-bracket",
+    });
+  }
+  wrapCodeOffsets(highlight, ranges);
+}
+
+function indentSelectedLines(editor, outdent) {
+  const value = editor.value;
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const bounds = selectedLineBounds(value, start, end);
+  const block = value.slice(bounds.lineStart, bounds.lineEnd);
+  const lines = block.split("\n");
+  const next = lines
+    .map((line) => {
+      if (outdent) {
+        if (line.startsWith(EDITOR_INDENT)) {
+          return line.slice(EDITOR_INDENT.length);
+        }
+        if (line.startsWith("\t")) {
+          return line.slice(1);
+        }
+        return line.replace(/^ {1,4}/, "");
+      }
+      return EDITOR_INDENT + line;
+    })
+    .join("\n");
+  const firstDelta = next.split("\n")[0].length - lines[0].length;
+  replaceEditorRange(
+    editor,
+    bounds.lineStart,
+    bounds.lineEnd,
+    next,
+    Math.max(bounds.lineStart, start + firstDelta),
+    Math.max(bounds.lineStart, end + (next.length - block.length)),
+  );
+}
+
+function togglePlaygroundComment(editor) {
+  const value = editor.value;
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const bounds = selectedLineBounds(value, start, end);
+  const lines = value.slice(bounds.lineStart, bounds.lineEnd).split("\n");
+  const uncomment = lines
+    .filter((line) => line.trim())
+    .every((line) => /^\s*\/\//.test(line));
+  const next = lines
+    .map((line) => {
+      if (!line.trim()) {
+        return line;
+      }
+      if (uncomment) {
+        return line.replace(/^(\s*)\/\/ ?/, "$1");
+      }
+      const indent = line.match(/^\s*/)[0];
+      return indent + "// " + line.slice(indent.length);
+    })
+    .join("\n");
+  replaceEditorRange(
+    editor,
+    bounds.lineStart,
+    bounds.lineEnd,
+    next,
+    bounds.lineStart,
+    bounds.lineStart + next.length,
+  );
+}
+
+function duplicatePlaygroundLines(editor) {
+  const value = editor.value;
+  const bounds = selectedLineBounds(
+    value,
+    editor.selectionStart,
+    editor.selectionEnd,
+  );
+  const block = value.slice(bounds.lineStart, bounds.lineEnd);
+  const insertion = "\n" + block;
+  replaceEditorRange(
+    editor,
+    bounds.lineEnd,
+    bounds.lineEnd,
+    insertion,
+    bounds.lineEnd + 1,
+    bounds.lineEnd + 1 + block.length,
+  );
+}
+
+function deletePlaygroundLines(editor) {
+  const value = editor.value;
+  const bounds = selectedLineBounds(
+    value,
+    editor.selectionStart,
+    editor.selectionEnd,
+  );
+  let from = bounds.lineStart;
+  let to = bounds.lineEnd;
+  if (to < value.length && value[to] === "\n") {
+    to += 1;
+  } else if (from > 0) {
+    from -= 1;
+  }
+  replaceEditorRange(editor, from, to, "", from, from);
+}
+
+function movePlaygroundLines(editor, direction) {
+  const value = editor.value;
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const bounds = selectedLineBounds(value, start, end);
+  if (direction < 0) {
+    if (bounds.lineStart === 0) {
+      return;
+    }
+    const prevStart = value.lastIndexOf("\n", bounds.lineStart - 2) + 1;
+    const prev = value.slice(prevStart, bounds.lineStart - 1);
+    const block = value.slice(bounds.lineStart, bounds.lineEnd);
+    const swapped = block + "\n" + prev;
+    replaceEditorRange(
+      editor,
+      prevStart,
+      bounds.lineEnd,
+      swapped,
+      start - (bounds.lineStart - prevStart),
+      end - (bounds.lineStart - prevStart),
+    );
+    return;
+  }
+  if (bounds.lineEnd >= value.length) {
+    return;
+  }
+  const nextEndRaw = value.indexOf("\n", bounds.lineEnd + 1);
+  const nextEnd = nextEndRaw < 0 ? value.length : nextEndRaw;
+  const block = value.slice(bounds.lineStart, bounds.lineEnd);
+  const following = value.slice(bounds.lineEnd + 1, nextEnd);
+  const swapped = following + "\n" + block;
+  replaceEditorRange(
+    editor,
+    bounds.lineStart,
+    nextEnd,
+    swapped,
+    start + following.length + 1,
+    end + following.length + 1,
+  );
+}
+
+function handleSmartHome(editor, event) {
+  const value = editor.value;
+  const caret = editor.selectionStart;
+  const lineStart = value.lastIndexOf("\n", caret - 1) + 1;
+  let first = lineStart;
+  while (
+    first < value.length &&
+    (value[first] === " " || value[first] === "\t")
+  ) {
+    first += 1;
+  }
+  const target = caret === first ? lineStart : first;
+  event.preventDefault();
+  if (event.shiftKey) {
+    const anchor =
+      editor.selectionStart === caret
+        ? editor.selectionEnd
+        : editor.selectionStart;
+    editor.setSelectionRange(
+      Math.min(anchor, target),
+      Math.max(anchor, target),
+      target < anchor ? "backward" : "forward",
+    );
+  } else {
+    editor.setSelectionRange(target, target);
+  }
+  const container = editorContainer(editor);
+  if (container) {
+    refreshPlaygroundChrome(container);
+  }
+}
+
+function handlePlaygroundEditorKeydown(event, editor) {
+  if (event.isComposing) {
+    return;
+  }
+
+  const container = editorContainer(editor);
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const value = editor.value;
+  const selected = value.slice(start, end);
+  const mod = isModKey(event);
+
+  if (mod && !event.altKey && event.key.toLowerCase() === "f") {
+    event.preventDefault();
+    if (container) {
+      openPlaygroundFind(container, "find");
+    }
+    return;
+  }
+  if (mod && !event.altKey && event.key.toLowerCase() === "g") {
+    event.preventDefault();
+    if (container) {
+      openPlaygroundFind(container, "goto");
+    }
+    return;
+  }
+  if (mod && !event.altKey && event.key === "/") {
+    event.preventDefault();
+    togglePlaygroundComment(editor);
+    return;
+  }
+  if (
+    mod &&
+    !event.shiftKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === "d"
+  ) {
+    event.preventDefault();
+    duplicatePlaygroundLines(editor);
+    return;
+  }
+  if (
+    mod &&
+    event.shiftKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === "k"
+  ) {
+    event.preventDefault();
+    deletePlaygroundLines(editor);
+    return;
+  }
+  if (mod && event.shiftKey && event.key === "\\") {
+    event.preventDefault();
+    const near = bracketIndexNearCaret(value, start);
+    const match = near >= 0 ? matchingBracketIndex(value, near) : -1;
+    if (match >= 0) {
+      const caret = match < near ? match : match + 1;
+      editor.setSelectionRange(caret, caret);
+      if (container) {
+        refreshPlaygroundChrome(container);
+      }
+    }
+    return;
+  }
+  if (
+    event.altKey &&
+    !mod &&
+    (event.key === "ArrowUp" || event.key === "ArrowDown")
+  ) {
+    event.preventDefault();
+    movePlaygroundLines(editor, event.key === "ArrowUp" ? -1 : 1);
+    return;
+  }
+  if (event.key === "Home" && !mod && !event.altKey) {
+    handleSmartHome(editor, event);
+    return;
+  }
+  if (event.key === "Escape" && container && container._playgroundFindOpen) {
+    event.preventDefault();
+    closePlaygroundFind(container);
+    return;
+  }
+
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
+
+  if (event.key === "Tab") {
+    event.preventDefault();
+    if (start !== end || event.shiftKey) {
+      indentSelectedLines(editor, event.shiftKey);
+      return;
+    }
+    replaceEditorRange(
+      editor,
+      start,
+      end,
+      EDITOR_INDENT,
+      start + EDITOR_INDENT.length,
+    );
+    return;
+  }
+
+  if (event.key === "Enter") {
+    event.preventDefault();
+    const before = value.slice(0, start);
+    const after = value.slice(end);
+    const indent = currentLineIndent(value, start);
+    const trimmedBefore = before.replace(/[ \t]+$/, "");
+    const open = trimmedBefore.slice(-1);
+    const closer = EDITOR_PAIRS[open];
+    const expandsBlock =
+      (open === "{" || open === "(" || open === "[") &&
+      closer &&
+      after.startsWith(closer);
+    if (expandsBlock) {
+      const insertion = "\n" + indent + EDITOR_INDENT + "\n" + indent;
+      replaceEditorRange(
+        editor,
+        start,
+        end,
+        insertion,
+        before.length + 1 + indent.length + EDITOR_INDENT.length,
+      );
+    } else {
+      const nextIndent =
+        open === "{" || open === "(" || open === "["
+          ? indent + EDITOR_INDENT
+          : indent;
+      const insertion = "\n" + nextIndent;
+      replaceEditorRange(
+        editor,
+        start,
+        end,
+        insertion,
+        before.length + insertion.length,
+      );
+    }
+    return;
+  }
+
+  if (event.key === "Backspace" && start === end && start > 0) {
+    const prev = value[start - 1];
+    const next = value[start];
+    if (EDITOR_PAIRS[prev] === next) {
+      event.preventDefault();
+      replaceEditorRange(editor, start - 1, start + 1, "", start - 1);
+    }
+    return;
+  }
+
+  const pairCloser = EDITOR_PAIRS[event.key];
+  if (pairCloser) {
+    event.preventDefault();
+    if (selected) {
+      replaceEditorRange(
+        editor,
+        start,
+        end,
+        event.key + selected + pairCloser,
+        start + 1,
+        start + 1 + selected.length,
+      );
+    } else if (
+      (event.key === '"' || event.key === "'") &&
+      value[start] === event.key
+    ) {
+      editor.setSelectionRange(start + 1, start + 1);
+    } else {
+      replaceEditorRange(editor, start, end, event.key + pairCloser, start + 1);
+    }
+    return;
+  }
+
+  if (
+    EDITOR_CLOSERS.has(event.key) &&
+    start === end &&
+    value[start] === event.key
+  ) {
+    event.preventDefault();
+    editor.setSelectionRange(start + 1, start + 1);
+    if (container) {
+      refreshPlaygroundChrome(container);
+    }
+    return;
+  }
+
+  if (
+    (event.key === "}" || event.key === "]" || event.key === ")") &&
+    start === end
+  ) {
+    const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+    const beforeCaret = value.slice(lineStart, start);
+    if (/^[ \t]*$/.test(beforeCaret)) {
+      const openIndex = matchingBracketIndex(
+        value.slice(0, start) + event.key,
+        start,
+      );
+      if (openIndex >= 0) {
+        event.preventDefault();
+        const targetIndent = currentLineIndent(value, openIndex);
+        replaceEditorRange(
+          editor,
+          lineStart,
+          start,
+          targetIndent + event.key,
+          lineStart + targetIndent.length + 1,
+        );
+      }
+    }
+  }
+}
+
 function bindPlayground(container, quizIndex, questionIndex, question) {
   const solutionCode = question.code || "";
+  ensurePlaygroundChrome(container);
   const editor = container.querySelector(".playground-editor");
   const testBtn = container.querySelector(".btn-test-code");
   const runBtn = container.querySelector(".btn-run-code");
@@ -1737,17 +2801,16 @@ function bindPlayground(container, quizIndex, questionIndex, question) {
     highlightPlaygroundEditor(container);
   });
   editor.addEventListener("keydown", (event) => {
-    if (event.key !== "Tab") {
-      return;
-    }
-    event.preventDefault();
-    const start = editor.selectionStart;
-    const end = editor.selectionEnd;
-    editor.value =
-      editor.value.slice(0, start) + "    " + editor.value.slice(end);
-    editor.selectionStart = editor.selectionEnd = start + 4;
-    writePlaygroundCode(quizIndex, questionIndex, editor.value);
-    highlightPlaygroundEditor(container);
+    handlePlaygroundEditorKeydown(event, editor);
+  });
+  editor.addEventListener("keyup", () => {
+    refreshPlaygroundChrome(container);
+  });
+  editor.addEventListener("click", () => {
+    refreshPlaygroundChrome(container);
+  });
+  editor.addEventListener("select", () => {
+    refreshPlaygroundChrome(container);
   });
 }
 

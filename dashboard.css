@@ -667,14 +667,125 @@ body.sidebar-collapsed .sidebar-open {
 
 .playground-shell {
   position: relative;
+  display: flex;
+  align-items: stretch;
   flex: 1 1 auto;
   min-height: 420px;
   overflow: auto;
   background: #090a0f;
 }
 
+.playground-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  flex: 0 0 44px;
+  padding: 16px 0;
+  background: #090a0f;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  color: #64748b;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: right;
+  user-select: none;
+}
+
+.playground-gutter-line {
+  padding: 0 8px 0 0;
+  cursor: pointer;
+}
+
+.playground-gutter-line.is-active {
+  color: #e2e8f0;
+}
+
+.playground-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.playground-current-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.playground-mirror {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.playground-find {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: #12141f;
+}
+
+.playground-find[hidden] {
+  display: none;
+}
+
+.playground-find-input {
+  width: 160px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #090a0f;
+  color: #f8fafc;
+  font:
+    12px "IBM Plex Mono",
+    Consolas,
+    monospace;
+}
+
+.playground-find-count {
+  min-width: 42px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.playground-find-btn {
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.playground-bracket {
+  border-radius: 3px;
+  background: rgba(250, 204, 21, 0.22);
+  outline: 1px solid rgba(250, 204, 21, 0.45);
+}
+
+.playground-find-hit {
+  background: rgba(56, 189, 248, 0.22);
+}
+
 .playground-highlight,
-.playground-editor {
+.playground-editor,
+.playground-mirror {
+  box-sizing: border-box;
+  width: 100%;
   margin: 0;
   padding: 16px 20px;
   border: 0;
@@ -690,10 +801,11 @@ body.sidebar-collapsed .sidebar-open {
 .playground-highlight,
 .playground-highlight[class*="language-"] {
   position: relative;
+  z-index: 1;
   min-height: 100%;
   overflow: visible !important;
   pointer-events: none;
-  background: #090a0f !important;
+  background: transparent !important;
 }
 
 .playground-highlight code {
@@ -1652,8 +1764,7 @@ pre[class*="language-"] {
   overflow: hidden;
 }
 
-.code-container.is-editing:has(.playground-result:not([hidden]))
-  .code-header {
+.code-container.is-editing:has(.playground-result:not([hidden])) .code-header {
   grid-row: 1;
 }
 
