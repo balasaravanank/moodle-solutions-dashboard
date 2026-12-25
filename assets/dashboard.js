@@ -1716,7 +1716,9 @@ function setPlaygroundMode(
   const resetBtn = container.querySelector(".btn-reset-code");
   const doneBtn = container.querySelector(".btn-done-code");
   const result = playgroundResult(container);
+  container.querySelector(".playground-input").hidden = !editing;
   if (editing) {
+    getJavaEngine().catch(() => {});
     editor.value = readPlaygroundCode(quizIndex, questionIndex, solutionCode);
     pre.hidden = true;
     shell.hidden = false;
@@ -1781,6 +1783,7 @@ function loadScriptOnce(src) {
     script.src = src;
     script.onload = () => resolve();
     script.onerror = () => {
+      script.remove();
       reject(new Error("Could not load the in-browser Java runtime."));
     };
     document.head.appendChild(script);
@@ -1801,6 +1804,140 @@ function withTimeout(promise, ms, message) {
       },
     );
   });
+}
+
+const JAVA_TIME_LIMIT = 30000;
+const JAVA_OUTPUT_LIMIT = 100000;
+const JAVA_WARM_UP =
+  "import java.util.*;class Main{public static void main(String[] a)" +
+  "{System.out.println(new Scanner(System.in).nextInt());}}";
+let javaEnginePromise = null;
+
+function getJavaEngine() {
+  if (!javaEnginePromise) {
+    javaEnginePromise = (async () => {
+      if (!window.JavaWasm) {
+        await loadScriptOnce("playground/java/java-wasm.iife.js");
+      }
+      const engine = await window.JavaWasm.createRuntime();
+      // The first compile is the slow one, so spend it while the user types.
+      engine.queue = engine.run(JAVA_WARM_UP, { input: "1" });
+      return engine;
+    })();
+    javaEnginePromise.catch(() => {
+      javaEnginePromise = null;
+    });
+  }
+  return javaEnginePromise;
+}
+
+// The compiler always names the file Main.java and has no System.exit, so
+// adjust the source without moving any line.
+function prepareJavaSource(code) {
+  const mask = javaCodeMask(code);
+  let depth = 0;
+  let plain = "";
+  let topLevel = "";
+  for (let i = 0; i < code.length; i += 1) {
+    const ch = mask[i] || code[i] === "\n" ? code[i] : " ";
+    if (ch === "}") {
+      depth -= 1;
+    }
+    plain += ch;
+    topLevel += depth === 0 || ch === "\n" ? ch : " ";
+    if (ch === "{") {
+      depth += 1;
+    }
+  }
+  const types = [
+    ...topLevel.matchAll(/\b(?:class|interface|enum|record)\s+([\w$]+)/g),
+  ];
+  const main = types.find((type, i) =>
+    /\bstatic\s[^;{}]*\bmain\s*\(/.test(
+      plain.slice(type.index, types[i + 1] ? types[i + 1].index : undefined),
+    ),
+  );
+  const edits = [
+    ...[...topLevel.matchAll(/\bpublic\b|\bpackage\s[^;]*;/g)].map((match) => ({
+      match,
+      text: match[0].replace(/\S/g, " "),
+    })),
+    ...[...plain.matchAll(/\bSystem\s*\.\s*exit\b/g)].map((match) => ({
+      match,
+      text: "JavaExit.now",
+    })),
+  ].sort((a, b) => b.match.index - a.match.index);
+  let source = code;
+  edits.forEach(({ match, text }) => {
+    source =
+      source.slice(0, match.index) +
+      text +
+      source.slice(match.index + match[0].length);
+  });
+  if (source.includes("JavaExit.now")) {
+    // shortcut: exit is an Error, so catch (Throwable) and finally still run; drop when the engine gains System.exit
+    source +=
+      '\nclass JavaExit{static void now(int c){throw new Error("JavaExit:"+c);}}';
+  }
+  return { source, mainClass: main ? main[1] : null };
+}
+
+async function runJavaEngine(engine, code, stdin) {
+  const { source, mainClass } = prepareJavaSource(code);
+  if (!mainClass) {
+    return {
+      ok: false,
+      stage: "compile",
+      stderr:
+        "error: no main method found. Add public static void main(String[] args).",
+    };
+  }
+  const run = engine.queue.then(() =>
+    engine.run(source, { input: stdin, mainClass }),
+  );
+  engine.queue = run;
+  const restart = () => {
+    engine.destroy();
+    javaEnginePromise = null;
+    getJavaEngine().catch(() => {});
+  };
+  let raw;
+  try {
+    raw = await withTimeout(run, JAVA_TIME_LIMIT, "timeout");
+  } catch (error) {
+    restart();
+    return {
+      ok: false,
+      timedOut: true,
+      stderr:
+        "The program ran too long and was stopped. Check for a loop that never ends.",
+    };
+  }
+  if (raw.compileMs === undefined) {
+    // The compiler itself failed and cannot be reused.
+    restart();
+  }
+  let stdout = raw.stdout;
+  if (stdout.length > JAVA_OUTPUT_LIMIT) {
+    stdout = stdout.slice(0, JAVA_OUTPUT_LIMIT) + "\n(output cut here)";
+  }
+  const exit = /JavaExit:(-?\d+)\s*$/.exec(raw.stderr);
+  return {
+    ok: raw.ok || Boolean(exit && exit[1] === "0"),
+    stage: raw.runMs === undefined ? "compile" : "run",
+    stdout,
+    stderr: raw.stderr
+      .replace(/JavaExit:(-?\d+)\s*$/, (all, status) =>
+        status === "0" ? "" : "Exited with code " + status,
+      )
+      .replace(/\n(?:\w*Error: .*\n)?\s+at [\s\S]*$/, "")
+      .replace(/^Main\.java:(\d+): /gm, "Line $1: error: ")
+      .replace("array element access out of bounds", "Array index out of bounds")
+      .replace(
+        "Maximum call stack size exceeded",
+        "Stack overflow: the recursion never stops or goes too deep",
+      ),
+  };
 }
 
 async function getBrowserJavaRunner() {
@@ -1846,6 +1983,15 @@ async function runPlaygroundInBrowser(code, stdin, onStatus) {
 }
 
 async function runPlaygroundPayload(code, stdin, onStatus) {
+  let engine = null;
+  try {
+    engine = await getJavaEngine();
+  } catch (error) {
+    // Browsers without WebAssembly GC use the slower ways below.
+  }
+  if (engine) {
+    return runJavaEngine(engine, code, stdin);
+  }
   try {
     const response = await fetch("/api/run", {
       method: "POST",
@@ -1868,17 +2014,23 @@ async function runPlayground(container, quizIndex, questionIndex, question) {
   const result = playgroundResult(container);
   const code = currentCodeFromContainer(container);
   writePlaygroundCode(quizIndex, questionIndex, code);
-  const testCase = extractFirstTestCase(question.testCasesHtml);
+  const sample = extractFirstTestCase(question.testCasesHtml);
+  const stdin = container.querySelector(".playground-stdin").value;
+  // Some saved samples lost their line breaks, so spacing does not count as a change.
+  const testCase =
+    sample && stdin.replace(/\s/g, "") === sample.input.replace(/\s/g, "")
+      ? { input: stdin, expected: sample.expected }
+      : null;
   runBtn.disabled = true;
   runBtn.textContent = "Running...";
   renderPlaygroundResult(result, {
     tone: "is-running",
-    html: "<p>Running the first sample test...</p>",
+    html: "<p>Compiling and running...</p>",
   });
   try {
     const payload = await runPlaygroundPayload(
       code,
-      testCase ? testCase.input : "",
+      stdin,
       (message) => {
         renderPlaygroundResult(result, {
           tone: "is-running",
@@ -1895,7 +2047,10 @@ async function runPlayground(container, quizIndex, questionIndex, question) {
         html:
           '<div class="playground-result-head"><strong>Could not finish the run</strong></div>' +
           '<pre class="playground-output compile-output">' +
-          highlightCompilerOutput(stderr || stdout || "Unknown error") +
+          highlightCompilerOutput(
+            [stdout.trimEnd(), stderr].filter(Boolean).join("\n") ||
+              "Unknown error",
+          ) +
           "</pre>",
       });
       return;
@@ -3185,12 +3340,24 @@ function selectQuiz(index, scrollTargetQuestion = null) {
     editor.setAttribute("aria-label", "Edit and test this solution");
     shell.appendChild(highlight);
     shell.appendChild(editor);
+    const input = document.createElement("label");
+    input.className = "playground-input";
+    input.hidden = true;
+    input.textContent = "Input";
+    const stdin = document.createElement("textarea");
+    stdin.className = "playground-stdin";
+    stdin.rows = 2;
+    stdin.spellcheck = false;
+    const sample = extractFirstTestCase(q.testCasesHtml);
+    stdin.value = sample ? sample.input : "";
+    input.appendChild(stdin);
     const result = document.createElement("div");
     result.className = "playground-result";
     result.hidden = true;
     codeContainer.appendChild(codeHeader);
     codeContainer.appendChild(pre);
     codeContainer.appendChild(shell);
+    codeContainer.appendChild(input);
     codeContainer.appendChild(result);
     bindPlayground(codeContainer, index, idx, q);
     solutionCol.appendChild(codeContainer);

@@ -920,6 +920,28 @@ body {
   background: transparent;
 }
 
+.playground-input {
+  flex: none;
+  padding: 8px 16px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.playground-stdin {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: 13px/1.55 var(--font-code);
+  resize: vertical;
+}
+
 /* Run result */
 .playground-result {
   display: flex;

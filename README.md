@@ -10,8 +10,9 @@ modules-05-10.html      dashboard page
 modules-11-15.html      dashboard page
 assets/                 design tokens, page scripts and styles, quiz data, icons
 images/                 question diagrams used by assets/quiz-data.js
-playground/             Java runner used when there is no local server
-serve.py                local server; compiles and runs Java with your JDK
+playground/java/        Java compiler that runs in the browser (see below)
+playground/             older Java runner for browsers the compiler does not support
+serve.py                local server
 extension/              Chrome extension (load this folder unpacked)
 Moodle_Extracted_solutions.html  copy of modules-05-10.html, kept for old links
 mock_moodle/            fake Moodle pages for testing the extension
@@ -25,6 +26,12 @@ solutions/aoa/          extracted notes for the module 11–15 attempts
 python serve.py             # dashboard at http://127.0.0.1:8765
 node mock_moodle/server.js  # extension tests at http://localhost:8085/test_runner.html
 ```
+
+## Running Java in the browser
+
+`playground/java/` is [`@live-codes/java-wasm`](https://github.com/live-codes/java) 0.1.0, unmodified: OpenJDK's `javac` and TeaVM compiled to WebAssembly. Nothing is sent to a server. It loads when someone opens "Edit and run". Licences are in that folder.
+
+It needs a browser with WebAssembly GC. A few Java features differ from a real JDK: out-of-range array indexes and stack overflows stop the program instead of being catchable, and some less common library classes are missing.
 
 ## Design system
 
