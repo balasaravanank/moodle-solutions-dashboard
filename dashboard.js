@@ -1613,6 +1613,10 @@ function renderPlaygroundResult(result, payload) {
   result.hidden = false;
   result.className = "playground-result " + (payload.tone || "");
   result.innerHTML = payload.html;
+  const container = result.closest(".code-container");
+  if (container) {
+    highlightPlaygroundEditor(container);
+  }
 }
 
 async function runPlayground(container, quizIndex, questionIndex, question) {
